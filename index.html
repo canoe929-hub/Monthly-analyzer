@@ -129,7 +129,7 @@ klook|客路|旅行社|飯店|旅遊|航空=旅遊,旅遊
 const DEFI=['公積金','0050','豐存美股','永豐卡費','富邦卡費','國泰卡費','玉山卡費','上海卡費','台新卡費','信貸','中信卡費','台銀卡費','房貸(寬限期)','安聯保費'].map(n=>n=='公積金'?{n,a:15000,m:'轉$15000到668公積金帳戶'}:n=='0050'?{n,a:10000,m:'1號$5000+11號$5000'}:n.startsWith('安聯')?{n,a:1121,m:'第15年第12期$1121',pol:{b:'11511',y:15,p:12},pa:{15:1121},pc:{15:1},cy:15,cp:12}:n.startsWith('房貸')?{n,a:11645,m:''}:n=='信貸'?{n,a:10171,m:''}:{n,a:0,m:''});
 let pdfs=[],txs=[],due={},printed={},unp=[],hist=LS.g('hist',[]),items=LS.g('items',null)||JSON.parse(JSON.stringify(DEFI)),ded=LS.g('ded',0),inflow=LS.g('inf',[0,0,0]),rules=[],RR=[0,0,0],ch={};
 const bankOf=n=>/卡費/.test(n)?n.slice(0,2):null;
-let sav=LS.g('sav',[['003 A/C',1.785],['Staff A/C',13],['BOT Digital A/C',2.075],['CloudBank A/C',2.085],['iLEO Digital A/C',2],['DAWHO A/C',1.5],['台銀定存',1.785]].map(([n,r])=>({n,r,a:0}))),debt=LS.g('debt',null)||defDebt(),INS=0,TOTS=0,FXR=LS.g('fx',33.0225),inv=LS.g('inv',null)||defInv();
+let sav=LS.g('sav',[['003 A/C',1.785],['Staff A/C',13],['BOT Digital A/C',2.075],['CloudBank A/C',2.085],['iLEO Digital A/C',2],['DAWHO A/C',1.5],['台銀定存',1.785]].map(([n,r])=>({n,r,a:0}))),debt=LS.g('debt',null)||defDebt(),INS=0,TOTS=0,FXR=LS.g('fx',33.0225),inv=ordInv(LS.g('inv',null)||defInv());
 const save=()=>{LS.s('items',items);LS.s('ded',ded);LS.s('cash',cash);LS.s('inv',inv);LS.s('fx',FXR);LS.s('inf',inflow);LS.s('hist',hist);LS.s('sav',sav);LS.s('debt',debt);snapSave()};
 (function(){if(!debt.t){const d=defDebt(),m=+debt.m||0;debt.t=(m&&m!=7600000)?[{a:m,r:0}]:d.t;if(!debt.s)debt.s=50}if(debt.lr==null)debt.lr=1.885;if(!debt.cl)debt.cl={b:'11511',p:36,n:84};if(!debt.ml)debt.ml={f:'11211',d:23,n:360,g:60,gi:11645,pa:31621};debt.m=debt.t.reduce((s,x)=>s+(+x.a||0),0);sav.forEach(x=>{if(/台銀定存/.test(x.n)&&!(+x.r))x.r=1.785})})();
 const msg=s=>$('#st').textContent=s;
@@ -304,7 +304,8 @@ function chips(i){const x=items[i],c=x.chk||{},b=bankOf(x.n);if(b&&txs.some(t=>t
 function defDebt(){return{cl:{b:'11511',p:36,n:84},ml:{f:'11211',d:23,n:360,g:60,gi:11645,pa:31621},s:50,l:0,lr:1.885,i:1,t:[{a:2000000,r:1.765},{a:5600000,r:1.865}]}}
 let SD={};
 const IVT=['外幣存款','投資','保險'],twd=x=>(+x.a||0)*(x.c=='USD'?(+FXR||0):1);
-function defInv(zero){return [['永豐豐存美股','投資','USD',33553.14],['國泰證券複委託','投資','USD',27649.63],['國泰0050','投資','TWD',1277387],['Firstrade','投資','USD',5483.54],['國泰美元活存','外幣存款','USD',1169.72],['國泰美元定存','外幣存款','USD',5291.69],['永豐美元活存','外幣存款','USD',250.19],['永豐美元定存','外幣存款','USD',350],['安聯人壽','保險','TWD',178747],['國泰人壽添采（2.25%）','保險','TWD',185559],['國泰人壽添美利','保險','USD',18458]].map(([n,t,c,a])=>({n,t,c,a:zero?0:a}))}
+function ordInv(a){const O=['永豐豐存美股','國泰證券複委託','國泰0050','國泰美元活存','國泰美元定存','永豐美元活存','永豐美元定存','安聯人壽','國泰人壽添采','國泰人壽添美利','Firstrade'],k=n=>{const i=O.findIndex(d=>String(n).startsWith(d));return i<0?99:i};return a.map((x,i)=>[x,i]).sort((p,q)=>k(p[0].n)-k(q[0].n)||p[1]-q[1]).map(p=>p[0])}
+function defInv(zero){return [['永豐豐存美股','投資','USD',33553.14],['國泰證券複委託','投資','USD',27649.63],['國泰0050','投資','TWD',1277387],['國泰美元活存','外幣存款','USD',1169.72],['國泰美元定存','外幣存款','USD',5291.69],['永豐美元活存','外幣存款','USD',250.19],['永豐美元定存','外幣存款','USD',350],['安聯人壽','保險','TWD',178747],['國泰人壽添采（2.25%）','保險','TWD',185559],['國泰人壽添美利','保險','USD',18458],['Firstrade','投資','USD',5483.54]].map(([n,t,c,a])=>({n,t,c,a:zero?0:a}))}
 function drawInv(){if(!$('#iv'))return;$('#fx').value=FXR;
  $('#iv').innerHTML='<tr><th>項目</th><th>類別</th><th>幣別</th><th class=n>原幣金額</th><th class=n>台幣</th><th></th></tr>'+inv.map((x,i)=>`<tr><td><input class=in data-i=${i} data-k=n value="${esc(x.n)}" size=16></td><td><select class=in data-i=${i} data-k=t>${IVT.map(t=>`<option${t==x.t?' selected':''}>${t}</option>`).join('')}</select></td><td><select class=in data-i=${i} data-k=c>${['TWD','USD'].map(t=>`<option${t==x.c?' selected':''}>${t}</option>`).join('')}</select></td><td class=n><input class=in data-i=${i} data-k=a value="${x.a}" size=11 inputmode="decimal"></td><td class=n id="iw${i}">${fmt(twd(x))}</td><td><button class="gh2 idl" data-i=${i}>刪</button></td></tr>`).join('')
   +`<tr class=gh><td colspan=4><b>合計（台幣）</b></td><td class=n id=ivt><b>${fmt(inv.reduce((a,x)=>a+twd(x),0))}</b></td><td></td></tr>`}
@@ -369,7 +370,7 @@ function drawSnaps(){if(!$('#snaps'))return;let ks=[];try{ks=Object.keys(localSt
  $('#snaps').innerHTML=R.map(({k,d})=>{const named=k[4]=='f',nm=k.replace(/^snapf?:/,''),cn=(d.items||[]).filter(x=>/卡費/.test(x.n)).reduce((s,x)=>s+(+x.a||0),0);
   return`<div class=row style="padding:5px 0;border-bottom:1px solid var(--bd)"><b style="min-width:54px">${esc(nm)}</b><span class=mu style="flex:1">${named?'自訂':'自動'}　${new Date(d.t).toLocaleString('zh-TW',{hour12:false})}　卡費合計 ${fmt(cn)}${!named&&cm()==nm?'　（目前）':''}</span><button class="gh2 sl" data-k="${esc(k)}">載入</button><button class="gh2 sdl2" data-k="${esc(k)}">刪除</button></div>`}).join('')||'<div class=mu>尚無暫存。填入帳本月份並匯入 PDF 後會自動暫存，也可以自訂檔名另存。</div>'}
 function loadSnap(k){const d=LS.g(k,null);if(!d)return;snapLock=1;const m=d.mon!=null?d.mon:k.replace(/^snapf?:/,'');
- items=d.items;ded=d.ded||0;cash=d.cash||0;inflow=d.inflow||[0,0,0];if(d.sav)sav=d.sav;if(d.inv)inv=d.inv;if(d.fx)FXR=d.fx;if(d.debt)debt=d.debt;txs=(d.txs||[]).map(t=>Object.assign({},t,{snap:1}));due=d.due||{};pay=d.pay||{};payG=Object.assign({},payG,d.payG||{});acctsU=Object.assign({},d.acctsU||{});accts=Object.assign({},DEFACCT,acctsU);Object.assign(CK,d.ck||{});pdfs=[];failed=[];$('#mon').value=m;
+ items=d.items;ded=d.ded||0;cash=d.cash||0;inflow=d.inflow||[0,0,0];if(d.sav)sav=d.sav;if(d.inv)inv=ordInv(d.inv);if(d.fx)FXR=d.fx;if(d.debt)debt=d.debt;txs=(d.txs||[]).map(t=>Object.assign({},t,{snap:1}));due=d.due||{};pay=d.pay||{};payG=Object.assign({},payG,d.payG||{});acctsU=Object.assign({},d.acctsU||{});accts=Object.assign({},DEFACCT,acctsU);Object.assign(CK,d.ck||{});pdfs=[];failed=[];$('#mon').value=m;
  const tot={};txs.forEach(t=>tot[t.b]=(tot[t.b]||0)+t.amt);renderFailed();render(tot);snapLock=0;tab('b');msg('已載入暫存 '+k.replace(/^snapf?:/,''))}
 $('#snaps').addEventListener('click',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;if(t.classList.contains('sl'))loadSnap(k);else if(t.classList.contains('sdl2')){try{localStorage.removeItem(k)}catch(x){}drawSnaps()}});
 $('#snb').onclick=snapNamed;$('#snn').addEventListener('keydown',e=>{if(e.key=='Enter')snapNamed()});
@@ -401,7 +402,7 @@ $('#iv').addEventListener('change',e=>{const t=e.target;if(t.tagName=='SELECT'){
 $('#iv').addEventListener('click',e=>{if(e.target.classList.contains('idl')){invDel.push([+e.target.dataset.i,inv.splice(+e.target.dataset.i,1)[0]]);save();drawInv();$('#ivu').disabled=false;kpi()}});
 let invDel=[];
 $('#ivu').onclick=()=>{const d=invDel.pop();if(d)inv.splice(Math.min(d[0],inv.length),0,d[1]);$('#ivu').disabled=!invDel.length;save();drawInv();kpi()};
-$('#ivr').onclick=()=>{const have=new Set(inv.map(x=>x.n));defInv().forEach(d=>{if(!have.has(d.n))inv.push(d)});save();drawInv();kpi()};
+$('#ivr').onclick=()=>{const have=new Set(inv.map(x=>x.n));defInv().forEach(d=>{if(!have.has(d.n))inv.push(d)});inv=ordInv(inv);save();drawInv();kpi()};
 $('#iva').onclick=()=>{inv.push({n:'新項目',t:'投資',c:'TWD',a:0});save();drawInv()};
 $('#fx').addEventListener('input',()=>{FXR=parseFloat($('#fx').value)||0;save();updInv();kpi()});
 $('#sva').onclick=()=>{sav.push({n:'新帳戶',r:0,a:0});save();drawSav()};
