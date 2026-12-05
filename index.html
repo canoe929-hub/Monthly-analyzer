@@ -88,7 +88,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>存款（台幣）</h2><div class="w"><table id="sv"></table></div><button id="sva" class="gh2" style="margin-top:8px">＋新增帳戶</button>
 <div class="mu" style="margin-top:6px">「計息上限」填員工優存等有額度限制的上限；空白＝全額計息。</div></section>
 <section class="card" data-t="e"><h2>投資、外幣存款與保險</h2><div class="row"><label>美元匯率 <input id="fx" size="8" inputmode="decimal"></label><span class="mu">美元項目的台幣金額＝美元金額 × 匯率。每月更新金額與匯率後，可用「暫存紀錄」存成當月檔。</span></div>
-<div class="w"><table id="iv"></table></div><button id="iva" class="gh2" style="margin-top:8px">＋新增項目</button></section>
+<div class="w"><table id="iv"></table></div><button id="iva" class="gh2" style="margin-top:8px">＋新增項目</button> <button id="ivu" class="gh2" style="margin-top:8px" disabled>復原刪除</button> <button id="ivr" class="gh2" style="margin-top:8px">還原預設項目</button><div class="mu" style="margin-top:6px">資料存在這個瀏覽器，不在檔案裡；重新開啟或上傳檔案不會還原。誤刪可按「復原刪除」（本次開啟內有效），或「還原預設項目」補回缺少的預設項目（已有的不動）。</div></section>
 <section class="card" data-t="e"><h2>負債</h2><div class="w"><table id="dt"></table></div><button id="dta" class="gh2" style="margin:8px 0">＋新增房貸分段</button>
 <div class="row"><label>本人負擔 % <input id="ds" size="4" inputmode="numeric"></label><label>信貸餘額 <input id="dl" size="11" inputmode="numeric"></label><label>信貸利率 % <input id="dr" size="5"></label><label><input type="checkbox" id="di"> 計入信用卡分期未到期 <span id="dim"></span></label></div>
 <div class="row" style="margin-top:10px"><b>信貸期數</b><label>以帳本月份 <input id="lb" size="6" placeholder="11511"> 為第 <input id="lp" size="3"> 期</label><label>共 <input id="ln" size="3"> 期</label></div>
@@ -398,7 +398,10 @@ $('#sv').addEventListener('input',e=>{const t=e.target,x=sav[+t.dataset.i];if(!x
 $('#sv').addEventListener('click',e=>{if(e.target.classList.contains('sd')){sav.splice(+e.target.dataset.i,1);save();drawSav();kpi()}});
 $('#iv').addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.k==null)return;const x=inv[+t.dataset.i];x[t.dataset.k]=t.dataset.k=='a'?(parseFloat(String(t.value).replace(/,/g,''))||0):t.value;save();updInv();kpi()});
 $('#iv').addEventListener('change',e=>{const t=e.target;if(t.tagName=='SELECT'){inv[+t.dataset.i][t.dataset.k]=t.value;save();updInv();kpi()}});
-$('#iv').addEventListener('click',e=>{if(e.target.classList.contains('idl')){inv.splice(+e.target.dataset.i,1);save();drawInv();kpi()}});
+$('#iv').addEventListener('click',e=>{if(e.target.classList.contains('idl')){invDel.push([+e.target.dataset.i,inv.splice(+e.target.dataset.i,1)[0]]);save();drawInv();$('#ivu').disabled=false;kpi()}});
+let invDel=[];
+$('#ivu').onclick=()=>{const d=invDel.pop();if(d)inv.splice(Math.min(d[0],inv.length),0,d[1]);$('#ivu').disabled=!invDel.length;save();drawInv();kpi()};
+$('#ivr').onclick=()=>{const have=new Set(inv.map(x=>x.n));defInv().forEach(d=>{if(!have.has(d.n))inv.push(d)});save();drawInv();kpi()};
 $('#iva').onclick=()=>{inv.push({n:'新項目',t:'投資',c:'TWD',a:0});save();drawInv()};
 $('#fx').addEventListener('input',()=>{FXR=parseFloat($('#fx').value)||0;save();updInv();kpi()});
 $('#sva').onclick=()=>{sav.push({n:'新帳戶',r:0,a:0});save();drawSav()};
