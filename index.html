@@ -83,6 +83,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <details><summary>未能解析的疑似交易行</summary><pre id="un" class="mu" style="white-space:pre-wrap"></pre></details></section>
 <section class="card" data-t="f"><h2>損益表</h2><div class="mu" style="margin-bottom:6px">收入：公積金收入（共同負擔轉入我帳戶）與 S/L、O/T、I/T；支出：信用卡費、領現、貸款利息（房貸本人負擔＋信貸）。資料來自「Ledger」與「Balance Sheet」頁。</div>
 <div class="w"><table id="pl"></table></div><div class="g2" style="margin-top:12px"><div><canvas id="c3"></canvas></div><div><canvas id="c4"></canvas></div></div></section>
+<section class="card" data-t="f"><h2>現金流量表</h2><div class="mu" style="margin-bottom:6px">依會計分類：營業活動＝損益表的現金面（只含利息）；投資活動＝買入投資與儲蓄型保費；籌資活動＝貸款本金攤還與轉入共同公積金。本金、投資買入花了現金但不是費用，所以不進損益表。</div><div class="w"><table id="cf"></table></div></section>
 <section class="card" data-t="f"><h2>資產負債表</h2><div class="mu" style="margin-bottom:6px">資產：「Balance Sheet」頁的台幣存款，加上外幣存款、投資與保險（美元項目依匯率換算台幣）；負債：房貸（本人負擔）、信貸、信用卡分期未到期（需勾選「計入」）、尚未轉入的本期卡費。</div>
 <div class="w"><table id="bs"></table></div><div class="g2" style="margin-top:12px"><div><canvas id="c5"></canvas></div><div><canvas id="c8"></canvas></div></div><div class="g2" style="margin-top:12px"><div><canvas id="c6"></canvas></div><div><canvas id="c7"></canvas></div></div></section>
 <section class="card" data-t="e"><h2>存款（台幣）</h2><div class="w"><table id="sv"></table></div><button id="sva" class="gh2" style="margin-top:8px">＋新增帳戶</button>
@@ -91,7 +92,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <div class="w"><table id="iv"></table></div><button id="iva" class="gh2" style="margin-top:8px">＋新增項目</button> <button id="ivu" class="gh2" style="margin-top:8px" disabled>復原刪除</button> <button id="ivr" class="gh2" style="margin-top:8px">還原預設項目</button><div class="mu" style="margin-top:6px">資料存在這個瀏覽器，不在檔案裡；重新開啟或上傳檔案不會還原。誤刪可按「復原刪除」（本次開啟內有效），或「還原預設項目」補回缺少的預設項目（已有的不動）。</div></section>
 <section class="card" data-t="e"><h2>負債</h2><div class="w"><table id="dt"></table></div><button id="dta" class="gh2" style="margin:8px 0">＋新增房貸分段</button>
 <div class="row"><label>本人負擔 % <input id="ds" size="4" inputmode="numeric"></label><label>信貸餘額 <input id="dl" size="11" inputmode="numeric"></label><label>信貸利率 % <input id="dr" size="5"></label><label><input type="checkbox" id="di"> 計入信用卡分期未到期 <span id="dim"></span></label></div>
-<div class="row" style="margin-top:10px"><b>信貸期數</b><label>以帳本月份 <input id="lb" size="6" placeholder="11511"> 為第 <input id="lp" size="3"> 期</label><label>共 <input id="ln" size="3"> 期</label></div>
+<div class="row" style="margin-top:10px"><b>信貸期數</b><label>以帳本月份 <input id="lb" size="6" placeholder="11511"> 為第 <input id="lp" size="3"> 期</label><label>共 <input id="ln" size="3"> 期</label><label>該期繳款前餘額 <input id="lbal" size="9" inputmode="numeric"></label></div>
 <div class="row" style="margin-top:8px"><b>房貸</b><label>首期（民國年月）<input id="mf" size="6" placeholder="11211"></label><label>繳款日 <input id="md" size="2"></label><label>共 <input id="mn" size="4"> 期</label><label>寬限 <input id="mg" size="3"> 期</label><label>寬限期月付 <input id="mgi" size="7" inputmode="numeric"></label><label>之後月付 <input id="mpa" size="7" inputmode="numeric"></label></div>
 <div id="lns" class="mu" style="margin-top:8px;line-height:1.7"></div><button id="ics" class="gh2" style="margin-top:8px">下載行事曆提醒（.ics）</button></section>
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
@@ -131,7 +132,7 @@ let pdfs=[],txs=[],due={},printed={},unp=[],hist=LS.g('hist',[]),items=LS.g('ite
 const bankOf=n=>/卡費/.test(n)?n.slice(0,2):null;
 let sav=LS.g('sav',[['003 A/C',1.785],['Staff A/C',13],['BOT Digital A/C',2.075],['CloudBank A/C',2.085],['iLEO Digital A/C',2],['DAWHO A/C',1.5],['台銀定存',1.785]].map(([n,r])=>({n,r,a:0}))),debt=LS.g('debt',null)||defDebt(),INS=0,TOTS=0,FXR=LS.g('fx',33.0225),inv=ordInv(LS.g('inv',null)||defInv());
 const save=()=>{LS.s('items',items);LS.s('ded',ded);LS.s('cash',cash);LS.s('inv',inv);LS.s('fx',FXR);LS.s('inf',inflow);LS.s('hist',hist);LS.s('sav',sav);LS.s('debt',debt);snapSave()};
-(function(){if(!debt.t){const d=defDebt(),m=+debt.m||0;debt.t=(m&&m!=7600000)?[{a:m,r:0}]:d.t;if(!debt.s)debt.s=50}if(debt.lr==null)debt.lr=1.885;if(!debt.cl)debt.cl={b:'11511',p:36,n:84};if(!debt.ml)debt.ml={f:'11211',d:23,n:360,g:60,gi:11645,pa:31621};debt.m=debt.t.reduce((s,x)=>s+(+x.a||0),0);sav.forEach(x=>{if(/台銀定存/.test(x.n)&&!(+x.r))x.r=1.785})})();
+(function(){if(!debt.t){const d=defDebt(),m=+debt.m||0;debt.t=(m&&m!=7600000)?[{a:m,r:0}]:d.t;if(!debt.s)debt.s=50}if(debt.lr==null)debt.lr=1.885;if(!debt.cl)debt.cl={b:'11511',p:36,n:84,bal:488712};if(debt.cl.bal==null)debt.cl.bal=488712;if(!debt.ml)debt.ml={f:'11211',d:23,n:360,g:60,gi:11645,pa:31621};debt.m=debt.t.reduce((s,x)=>s+(+x.a||0),0);sav.forEach(x=>{if(/台銀定存/.test(x.n)&&!(+x.r))x.r=1.785})})();
 const msg=s=>$('#st').textContent=s;
 function addM(m,k){let y=+m.slice(0,3),o=+m.slice(3,5)-1+k;y+=Math.floor(o/12);o=((o%12)+12)%12;return''+y+String(o+1).padStart(2,'0')}
 const fd=d=>{const p=d.split('/');if(p[0].length==3)p[0]=+p[0]+1911;return p.join('/')};
@@ -301,7 +302,7 @@ dz.ondrop=e=>{e.preventDefault();dz.classList.remove('h');add(e.dataTransfer.fil
 $('#clr').onclick=()=>{pdfs=[];$('#mon').value='';msg('已清除');run()};
 function parts(m){const o=[],re=/([+-]?)\s*([^$+-][^$]*?)\$([\d,]+)/g;let x;while(x=re.exec(m||''))o.push({k:x[2].trim(),a:(x[1]=='-'?-1:1)*num(x[3])});return o}
 function chips(i){const x=items[i],c=x.chk||{},b=bankOf(x.n);if(b&&txs.some(t=>t.b==b))return '<span class=mu>請在下方「逐筆明細」勾選公積金付款的消費</span>';return parts(x.m).map(p=>`<label class=chip><input type=checkbox class=pk data-i=${i} data-k="${esc(p.k)}" ${c[p.k]?'checked':''}> ${esc(p.k)} ${p.a<0?'−':''}$${fmt(Math.abs(p.a))}</label>`).join('')}
-function defDebt(){return{cl:{b:'11511',p:36,n:84},ml:{f:'11211',d:23,n:360,g:60,gi:11645,pa:31621},s:50,l:0,lr:1.885,i:1,t:[{a:2000000,r:1.765},{a:5600000,r:1.865}]}}
+function defDebt(){return{cl:{b:'11511',p:36,n:84,bal:488712},ml:{f:'11211',d:23,n:360,g:60,gi:11645,pa:31621},s:50,l:0,lr:1.885,i:1,t:[{a:2000000,r:1.765},{a:5600000,r:1.865}]}}
 let SD={};
 const IVT=['外幣存款','投資','保險'],twd=x=>(+x.a||0)*(x.c=='USD'?(+FXR||0):1);
 function ordInv(a){const O=['永豐豐存美股','國泰證券複委託','國泰0050','國泰美元活存','國泰美元定存','永豐美元活存','永豐美元定存','安聯人壽','國泰人壽添采','國泰人壽添美利','Firstrade'],k=n=>{const i=O.findIndex(d=>String(n).startsWith(d));return i<0?99:i};return a.map((x,i)=>[x,i]).sort((p,q)=>k(p[0].n)-k(q[0].n)||p[1]-q[1]).map(p=>p[0])}
@@ -314,13 +315,13 @@ function drawSav(){drawInv();
  $('#sv').innerHTML='<tr><th>帳戶</th><th class=n>利率%</th><th class=n>計息上限</th><th class=n>金額</th><th class=n>月息</th><th></th></tr>'+sav.map((x,i)=>`<tr><td><input class=sn data-i=${i} value="${esc(x.n)}" size=14></td><td class=n><input class=sr data-i=${i} value="${x.r}" size=4></td><td class=n><input class=sc data-i=${i} value="${x.c||''}" size=7 placeholder="無"></td><td class=n><input class=sa data-i=${i} value="${x.a||''}" size=9 inputmode=numeric></td><td class="n mu" id="si${i}"></td><td><button class="sd gh2" data-i=${i} title="刪除">×</button></td></tr>`).join('')+'<tr><td><b>合計</b></td><td></td><td></td><td class=n id=svt></td><td class=n id=svi></td><td></td></tr>';
  $('#dt').innerHTML='<tr><th>房貸分段</th><th class=n>貸款金額</th><th class=n>利率%</th><th class=n>月息</th><th></th></tr>'+debt.t.map((x,i)=>`<tr><td>第 ${i+1} 筆</td><td class=n><input class=ta data-i=${i} value="${x.a||''}" size=10 inputmode=numeric></td><td class=n><input class=trt data-i=${i} value="${x.r}" size=5></td><td class="n mu" id="ti${i}"></td><td><button class="tdel gh2" data-i=${i} title="刪除">×</button></td></tr>`).join('')+'<tr><td><b>合計</b></td><td class=n id=tta></td><td></td><td class=n id=tti></td><td></td></tr>';
  $('#ds').value=debt.s;$('#dl').value=debt.l||'';$('#dr').value=debt.lr;$('#di').checked=!!debt.i;drawLoanSet();calcSD()}
-function calcSD(){if(!$('#svt'))return;
+function calcSD(){if(!$('#svt'))return;const A=cAmort();if(A){debt.l=A.close;$('#dl').value=debt.l;$('#dl').readOnly=true}else $('#dl').readOnly=false;
  debt.m=debt.t.reduce((s,x)=>s+(+x.a||0),0);
  const base=x=>(+x.c>0?Math.min(+x.a||0,+x.c):(+x.a||0)),mi=x=>base(x)*(+x.r||0)/1200;
  sav.forEach((x,i)=>{const e=$('#si'+i);if(e)e.textContent=fmt(mi(x))});
  debt.t.forEach((x,i)=>{const e=$('#ti'+i);if(e)e.textContent=fmt((+x.a||0)*(+x.r||0)/1200)});
  const dep=sav.reduce((s,x)=>s+(+x.a||0),0),recv=sav.reduce((s,x)=>s+mi(x),0),mtot=debt.t.reduce((s,x)=>s+(+x.a||0)*(+x.r||0)/1200,0);
- const mine=debt.m*debt.s/100,mineI=mtot*debt.s/100,lI=debt.l*debt.lr/1200,ins=debt.i?INS:0,tot=mine+debt.l+ins,full=debt.m+debt.l+ins,paid=mineI+lI,net=recv-paid;
+ const mine=debt.m*debt.s/100,mineI=mtot*debt.s/100,lI=A?A.int:debt.l*debt.lr/1200,ins=debt.i?INS:0,tot=mine+debt.l+ins,full=debt.m+debt.l+ins,paid=mineI+lI,net=recv-paid;
  $('#svt').textContent=fmt(dep);$('#svi').textContent=fmt(recv);$('#tta').textContent=fmt(debt.m);$('#tti').textContent=fmt(mtot);$('#dim').textContent='（自動 $'+fmt(INS)+'）';
  SD={dep,tot,paid,recv,net,mine,full,mtot,mineI,lI,ins};
  const p=x=>(x*100).toFixed(1)+'%',sg=n=>(n>=0?'+':'−')+fmt(Math.abs(n)),H='<tr><th>項目</th><th class=n>金額</th><th>說明</th></tr>',
@@ -377,14 +378,19 @@ $('#snb').onclick=snapNamed;$('#snn').addEventListener('keydown',e=>{if(e.key=='
 /* ---- 損益表／資產負債表 ---- */
 function pnl(){const S=sums(),cn=items.filter(x=>bankOf(x.n)).reduce((s,x)=>s+(+x.a||0),0);
  const inc=[['公積金收入（共同負擔轉入）',S.dedAll],['S/L',+inflow[0]||0],['O/T',+inflow[1]||0],['I/T',+inflow[2]||0]],
-  exp=[['信用卡費',cn],['領現',+cash||0],['房貸利息（本人）',SD.mineI||0],['信貸利息',SD.lI||0]],
+  LS=loanSplit(),oth=items.filter(x=>kindOf(x.n)=='其他').reduce((a,x)=>a+(+x.a||0),0),
+  exp=[['信用卡費',cn],['領現',+cash||0],['房貸利息',LS.mI],['信貸利息',LS.cI]].concat(oth>0?[['其他支出',oth]]:[]),
   ti=inc.reduce((a,x)=>a+x[1],0),te=exp.reduce((a,x)=>a+x[1],0);return{inc,exp,ti,te,net:ti-te}}
 function bs(){const S=SD,m=cm(),pend=ckRows().filter(r=>!CK[m+'|'+r.b]).reduce((a,r)=>a+r.a,0),
  assets=sav.filter(x=>+x.a).map(x=>[x.n,+x.a,'台幣存款']).concat(inv.filter(x=>+x.a).map(x=>[x.n,twd(x),x.t])),liab=[['房貸（本人 '+debt.s+'%）',S.mine||0],['信貸',+debt.l||0],['信用卡分期未到期',S.ins||0],['應付信用卡款（尚未轉入）',pend]],
  ta=assets.reduce((a,x)=>a+x[1],0),tl=liab.reduce((a,x)=>a+x[1],0);return{assets,cats:['台幣存款'].concat(IVT).map(c=>[c,assets.filter(x=>x[2]==c).reduce((a,x)=>a+x[1],0)]),liab,ta,tl,eq:ta-tl}}
 function pie(id,title,L){const d=L.filter(x=>x[1]>0),T=d.reduce((a,x)=>a+x[1],0);ch[id]&&ch[id].destroy();
  ch[id]=new Chart($('#'+id),{type:'pie',data:{labels:d.length?d.map(x=>x[0]):['（無資料）'],datasets:[{data:d.length?d.map(x=>x[1]):[1],backgroundColor:d.length?PAL:['#bbb']}]},options:{plugins:{legend:{position:'bottom'},title:{display:true,text:title+(T?'（$'+fmt(T)+'）':'')},tooltip:{callbacks:{label:c=>d.length?`${c.label}: $${fmt(c.parsed)} (${(c.parsed/T*100).toFixed(1)}%)`:'無資料'}}}}})}
-function report(){if(!$('#pl'))return;Chart.defaults.color=getComputedStyle(document.body).color;
+function reportCF(){if(!$('#cf'))return;const C=cfs(),sg2=n=>(n<0?'−':'')+fmt(Math.abs(n)),row=L=>L.map(([k,v])=>`<tr><td>${esc(k)}</td><td class=n>${sg2(v)}</td></tr>`).join(''),
+ sb=(a,v)=>`<tr class=gh><td><b>${a}</b></td><td class="n ${v<0?'wa':'ok'}"><b>${sg2(v)}</b></td></tr>`,h=a=>`<tr><td colspan=2 class=mu><b>${a}</b></td></tr>`,
+ rec=[['本期損益（損益表）',C.P.net],['減：'+C.fin[0][0],C.fin[0][1]],['減：'+C.fin[1][0],C.fin[1][1]],['減：'+C.ivs[0][0],C.ivs[0][1]],['減：'+C.ivs[1][0],C.ivs[1][1]],['減：'+C.fin[2][0],C.fin[2][1]]];
+ $('#cf').innerHTML='<tr><th>項目</th><th class=n>金額</th></tr>'+h('營業活動')+row(C.op)+sb('營業活動淨現金',C.opT)+h('投資活動')+row(C.ivs)+sb('投資活動淨現金',C.ivT)+h('籌資活動')+row(C.fin)+sb('籌資活動淨現金',C.fT)+sb('本期現金淨變動',C.net)+h('損益 → 現金 調節')+row(rec)+sb('＝本期現金淨變動',C.net)}
+function report(){if(!$('#pl'))return;reportCF();Chart.defaults.color=getComputedStyle(document.body).color;
  const P=pnl(),B=bs(),pc=(v,t)=>t>0?(v/t*100).toFixed(1)+'%':'',sg=n=>(n<0?'−':'')+fmt(Math.abs(n)),
  rows=(L,t)=>L.map(([k,v])=>`<tr><td>${esc(k)}</td><td class=n>${fmt(v)}</td><td class="n mu">${pc(v,t)}</td></tr>`).join(''),
  sub=(a,b)=>`<tr><td><b>${a}</b></td><td class=n><b>${b}</b></td><td></td></tr>`,hd=a=>`<tr class=gh><td colspan=3><b>${a}</b></td></tr>`;
@@ -412,24 +418,38 @@ $('#dta').onclick=()=>{debt.t.push({a:0,r:0});save();drawSav()};
 ['#ds','#dl','#dr','#di'].forEach(q=>$(q).addEventListener('input',()=>{debt.s=+$('#ds').value||0;debt.l=num($('#dl').value)||0;debt.lr=+$('#dr').value||0;debt.i=$('#di').checked?1:0;save();calcSD();kpi()}));
 const mIdx=m=>+m.slice(0,3)*12+ +m.slice(3,5),ymOf=k=>{const y=Math.floor((k-1)/12),mo=k-y*12;return y+'/'+String(mo).padStart(2,'0')};
 function loanInfo(){const mon=$('#mon').value;if(!/^\d{5}$/.test(mon)||!debt.cl||!debt.ml)return null;const c=debt.cl,m=debt.ml,k=mIdx(mon),R={mon};
- const cp=+c.p+k-mIdx(String(c.b||mon).padStart(5,'0')),cn=+c.n||0;R.c={p:cp,n:cn,rem:cn-cp,end:ymOf(k+cn-cp)};
+ const cp=+c.p+k-mIdx(String(c.b||mon).padStart(5,'0')),cn=+c.n||0;R.c={p:cp,n:cn,rem:cn-cp,end:ymOf(k+cn-cp),am:cAmort()};
  const mp=k-mIdx(String(m.f).padStart(5,'0'))+1,g=+m.g||0,mn=+m.n||0,sk=mIdx(String(m.f).padStart(5,'0'))+g,d=String(m.d||23).padStart(2,'0');
  R.m={p:mp,n:mn,g,grace:mp<=g,left:sk-k,start:ymOf(sk)+'/'+d,last:ymOf(sk-1)+'/'+d,gi:+m.gi||0,pa:+m.pa||0,rem:mn-mp};return R}
 function updLoan(){const R=loanInfo();if(!R)return;const c=R.c,m=R.m,xc=items.find(i=>i.n.startsWith('信貸')),xm=items.find(i=>i.n.startsWith('房貸'));
- if(xc)xc.m=c.p<1?'尚未開始':c.rem<0?'已繳清':`第${c.p}/${c.n}期　剩${c.rem}期　預計${c.end}繳畢`;
+ if(xc)xc.m=c.p<1?'尚未開始':c.rem<0?'已繳清':`第${c.p}/${c.n}期　`+(c.am?`本金$${fmt(c.am.prin)}＋利息$${fmt(c.am.int)}　餘額$${fmt(c.am.close)}　`:'')+`剩${c.rem}期　預計${c.end}繳畢`;
  if(xm){if(m.grace&&xm.postSet){xm.n='房貸(寬限期)';xm.a=m.gi;xm.postSet=0}if(m.grace)xm.m=`第${m.p}/${m.n}期　寬限期（前${m.g}期只繳息 $${fmt(m.gi)}）　第${m.g+1}期 ${m.start} 起約 $${fmt(m.pa)}`;
   else{if(!xm.postSet){xm.n='房貸';xm.a=m.pa;xm.postSet=1}xm.m=`第${m.p}/${m.n}期　本息攤還　剩${Math.max(m.rem,0)}期`}}}
 function loanAlerts(){const R=loanInfo(),A=[];if(!R)return A;const c=R.c,m=R.m;
- if(c.p>=1&&c.rem>=0)A.push([c.rem<=3?1:0,`信貸第 ${c.p}/${c.n} 期，剩 ${c.rem} 期，預計 ${c.end} 繳畢`]);
+ if(c.p>=1&&c.rem>=0)A.push([c.rem<=3?1:0,`信貸第 ${c.p}/${c.n} 期，剩 ${c.rem} 期，預計 ${c.end} 繳畢`+(c.am?`；本期繳 $${fmt(c.am.pay)}＝本金 $${fmt(c.am.prin)}＋利息 $${fmt(c.am.int)}，期末餘額 $${fmt(c.am.close)}`:'')]);
  if(m.grace){const diff=m.pa-m.gi;A.push([m.left<=6?1:0,`房貸第 ${m.p}/${m.n} 期，寬限期（只繳息）到 ${m.last}（第${m.g}期）；第 ${m.g+1} 期（${m.start}）起若利率不變每期約 $${fmt(m.pa)}，比現在多 $${fmt(diff)}，距離還有 ${m.left} 個月`])}
  else A.push([0,`房貸第 ${m.p}/${m.n} 期，已進入本息攤還，剩 ${Math.max(m.rem,0)} 期`]);return A}
-function drawLoanSet(){if(!$('#lb')||!debt.cl)return;const c=debt.cl,m=debt.ml;$('#lb').value=c.b;$('#lp').value=c.p;$('#ln').value=c.n;$('#mf').value=m.f;$('#md').value=m.d;$('#mn').value=m.n;$('#mg').value=m.g;$('#mgi').value=m.gi;$('#mpa').value=m.pa;lnStat()}
+function drawLoanSet(){if(!$('#lb')||!debt.cl)return;const c=debt.cl,m=debt.ml;$('#lb').value=c.b;$('#lp').value=c.p;$('#ln').value=c.n;$('#lbal').value=c.bal||'';$('#mf').value=m.f;$('#md').value=m.d;$('#mn').value=m.n;$('#mg').value=m.g;$('#mgi').value=m.gi;$('#mpa').value=m.pa;lnStat()}
 function lnStat(){const R=loanInfo();$('#lns').innerHTML=R?loanAlerts().map(a=>(a[0]?'⚠ ':'ℹ ')+a[1]).join('<br>'):'請先填入帳本月份（民國年月，例如 11511）。'}
-['#lb','#lp','#ln','#mf','#md','#mn','#mg','#mgi','#mpa'].forEach(q=>$(q).addEventListener('input',()=>{debt.cl={b:$('#lb').value.trim(),p:+$('#lp').value||0,n:+$('#ln').value||0};debt.ml={f:$('#mf').value.trim(),d:+$('#md').value||23,n:+$('#mn').value||0,g:+$('#mg').value||0,gi:num($('#mgi').value)||0,pa:num($('#mpa').value)||0};const xm=items.find(i=>i.n.startsWith('房貸'));if(xm)xm.postSet=0;save();updLoan();drawMemo();analysis();lnStat()}));
+['#lb','#lp','#ln','#lbal','#mf','#md','#mn','#mg','#mgi','#mpa'].forEach(q=>$(q).addEventListener('input',()=>{debt.cl={b:$('#lb').value.trim(),p:+$('#lp').value||0,n:+$('#ln').value||0,bal:num($('#lbal').value)||0};debt.ml={f:$('#mf').value.trim(),d:+$('#md').value||23,n:+$('#mn').value||0,g:+$('#mg').value||0,gi:num($('#mgi').value)||0,pa:num($('#mpa').value)||0};const xm=items.find(i=>i.n.startsWith('房貸'));if(xm)xm.postSet=0;save();updLoan();drawMemo();analysis();lnStat()}));
 $('#ics').onclick=()=>{const R=loanInfo();if(!R){lnStat();return}const m=R.m,pad=n=>String(n).padStart(2,'0'),k0=mIdx(String(debt.ml.f).padStart(5,'0'))+m.g,d=+debt.ml.d||23;
  const ev=[[k0-6,'房貸寬限期半年後結束：準備第'+(m.g+1)+'期月付約 $'+fmt(m.pa)],[k0-1,'房貸寬限期下月結束：下期起月付約 $'+fmt(m.pa)+'（原只繳息 $'+fmt(m.gi)+'）'],[k0,'房貸第'+(m.g+1)+'期：本息攤還開始，約 $'+fmt(m.pa)]];
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ledger//TW//EN'];ev.forEach(([k,t],i)=>{const y=Math.floor((k-1)/12)+1911,mo=k-Math.floor((k-1)/12)*12,ds=y+pad(mo)+pad(d);L.push('BEGIN:VEVENT','UID:mortgage-'+i+'@ledger','DTSTAMP:'+ds+'T000000Z','DTSTART;VALUE=DATE:'+ds,'SUMMARY:'+t,'BEGIN:VALARM','TRIGGER:-P3D','ACTION:DISPLAY','DESCRIPTION:'+t,'END:VALARM','END:VEVENT')});L.push('END:VCALENDAR');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='mortgage-reminders.ics';a.click()};
+/* 信貸攤還：以「某月繳款前餘額」為基準，逐月推算 本金／利息／期末餘額（推算值，與銀行可能差幾元） */
+function cAmort(){const c=debt.cl,mon=$('#mon').value,x=items.find(i=>i.n.startsWith('信貸')),pay=x?+x.a||0:0;
+ if(!c||!(+c.bal>0)||!/^\d{5}$/.test(mon)||!/^\d{5}$/.test(String(c.b||'')))return null;
+ const i=(+debt.lr||0)/1200,k=mIdx(mon),k0=mIdx(c.b);let bal=+c.bal;
+ if(k>=k0){for(let t=k0;t<k;t++)bal-=pay-Math.round(bal*i)}else{for(let t=k0;t>k;t--)bal=(bal+pay)/(1+i)}
+ if(!(bal>0))return{open:0,int:0,prin:0,close:0,pay};
+ const it=Math.round(bal*i),pr=Math.min(Math.max(pay-it,0),bal);return{open:Math.round(bal),int:it,prin:pr,close:Math.round(bal-pr),pay}}
+function kindOf(n){return n=='公積金'?'公積金':/0050|豐存/.test(n)?'投資':/卡費/.test(n)?'卡費':/信貸|房貸/.test(n)?'貸款':/保費|安聯|保險/.test(n)?'保費':'其他'}
+function loanSplit(){const sum=p=>items.filter(x=>x.n.startsWith(p)).reduce((a,x)=>a+(+x.a||0),0),cp=sum('信貸'),mp=sum('房貸'),A=cAmort(),
+ cI=Math.min(cp,A?A.int:Math.round((debt.l||0)*(debt.lr||0)/1200)),mI=Math.min(mp,Math.round(SD.mtot||0));return{cp,mp,cI,cP:cp-cI,mI,mP:mp-mI}}
+function cfs(){const P=pnl(),L=loanSplit(),k=c=>items.filter(x=>kindOf(x.n)==c).reduce((a,x)=>a+(+x.a||0),0),inv=k('投資'),ins=k('保費'),pool=k('公積金');
+ const op=P.inc.map(([n,v])=>[n,v]).concat(P.exp.map(([n,v])=>[n,-v])),ivs=[['買入投資（0050、豐存美股）',-inv],['保費（儲蓄型保單）',-ins]],ivT=-inv-ins,
+  fin=[['信貸本金攤還',-L.cP],['房貸本金攤還',-L.mP],['轉入共同公積金帳戶',-pool]],fT=-L.cP-L.mP-pool;
+ return{op,opT:P.net,ivs,ivT,fin,fT,net:P.net+ivT+fT,P,L}}
 function updPol(){updLoan();const x=items.find(i=>i.n.startsWith('安聯')),mon=$('#mon').value;if(!x||!x.pol||!/^\d{5}$/.test(mon))return;
  const mi=m=>+m.slice(0,3)*12+ +m.slice(3,5),k=x.pol.y*12+x.pol.p-1+mi(mon)-mi(x.pol.b),y=Math.floor(k/12),p=k%12+1,pa=x.pa=x.pa||{},pc=x.pc=x.pc||{};
  x.cy=y;x.cp=p;
@@ -488,7 +508,7 @@ function buildWB(){
  let nx=ri+6;const LI=loanInfo();
  if(LI){const c=LI.c,m=LI.m,bar=(p,n)=>{const f=Math.max(0,Math.min(20,Math.round(20*p/(n||1))));return '█'.repeat(f)+'░'.repeat(20-f)+' '+Math.max(0,Math.min(100,Math.round(100*p/(n||1))))+'%'};
   s('C'+nx,'Loan 貸款進度',hd('548235'));['D','E','F'].forEach(c2=>s(c2+nx,'',hd('548235')));
-  [['信貸',c.p+'/'+c.n,bar(c.p,c.n)+'　剩'+Math.max(c.rem,0)+'期　預計'+c.end+'繳畢'],['房貸',m.p+'/'+m.n,bar(m.p,m.n)+(m.grace?'　寬限期內，第'+(m.g+1)+'期 '+m.start+' 起約 $'+fmt(m.pa):'　本息攤還')]].forEach(([k,pr,t],i)=>{const r=nx+1+i,st=mg(sC,{fill:fill('E2EFDA')});s('C'+r,k,mg(st,{font:{bold:true}}));s('D'+r,pr,mg(st,{alignment:{horizontal:'right'}}));s('E'+r,'',st);s('F'+r,t,st)});nx+=4}
+  [['信貸',c.p+'/'+c.n,bar(c.p,c.n)+(c.am?'　本金$'+fmt(c.am.prin)+'＋利息$'+fmt(c.am.int)+'　餘額$'+fmt(c.am.close):'')+'　剩'+Math.max(c.rem,0)+'期　預計'+c.end+'繳畢'],['房貸',m.p+'/'+m.n,bar(m.p,m.n)+(m.grace?'　寬限期內，第'+(m.g+1)+'期 '+m.start+' 起約 $'+fmt(m.pa):'　本息攤還')]].forEach(([k,pr,t],i)=>{const r=nx+1+i,st=mg(sC,{fill:fill('E2EFDA')});s('C'+r,k,mg(st,{font:{bold:true}}));s('D'+r,pr,mg(st,{alignment:{horizontal:'right'}}));s('E'+r,'',st);s('F'+r,t,st)});nx+=4}
  s('C'+nx,'Account 扣繳帳戶',hd('BF9000'));['D','E','F'].forEach(c2=>s(c2+nx,'',hd('BF9000')));
  const ak=Object.keys(DEFACCT).concat(Object.keys(accts).filter(k=>!(k in DEFACCT)));
  ak.forEach((k,i)=>{const r=nx+1+i,st=mg(sC,{fill:fill('FFF2CC')});s('C'+r,k,mg(st,{font:{bold:true}}));s('D'+r,'',st);s('E'+r,'',st);s('F'+r,accts[k]||'',st)});
@@ -499,7 +519,7 @@ function buildWB(){
   const rt=nx+1+IN.length;s('C'+rt,'分期合計',stSum);nn('D'+rt,IN.reduce((a,t)=>a+t.amt,0),'SUM(D'+(nx+1)+':D'+(rt-1)+')',mg(stSum,{alignment:{horizontal:'right'}}));nx=rt+1}
  ws['!ref']='A1:I'+Math.max(nx,ri+4);ws['!cols']=[{wch:2},{wch:11},{wch:26},{wch:12},{wch:2},{wch:72},{wch:30},{wch:14},{wch:14}];ws['!rows']=[{hpx:26},{hpx:24}];
  XLSX.utils.book_append_sheet(wb,ws,String(mon).replace(/[^0-9A-Za-z一-龥]/g,'')||'帳本');
- const mk=(n,a,w,o={})=>{const w2=XLSX.utils.aoa_to_sheet(a),R=XLSX.utils.decode_range(w2['!ref']||'A1:A1'),TOT=/合計|^NET|淨資產|本期損益|淨息/;
+ const mk=(n,a,w,o={})=>{const w2=XLSX.utils.aoa_to_sheet(a),R=XLSX.utils.decode_range(w2['!ref']||'A1:A1'),TOT=/合計|^NET|淨資產|本期損益|淨息|淨現金|現金淨變動/;
   for(let r=R.s.r;r<=R.e.r;r++)for(let c=R.s.c;c<=R.e.c;c++){const k=XLSX.utils.encode_cell({r,c}),x=w2[k]||(w2[k]={t:'s',v:''}),row=a[r]||[],first=String(row[0]==null?'':row[0]);let st;
    if(r==0)st=hd(o.hc||'0F6E56');
    else{st=mg(sC,{alignment:{vertical:'center'}});
@@ -512,10 +532,12 @@ function buildWB(){
     if(o.cell){const e=o.cell(x.v,r,c,row);if(e)st=mg(st,e)}}
    x.s=st}
   w2['!cols']=w.map(x=>({wch:x}));w2['!rows']=[{hpx:24}];if(!o.nf)w2['!autofilter']={ref:XLSX.utils.encode_range(R)};XLSX.utils.book_append_sheet(wb,w2,n)};
- const PL=pnl(),BL=bs(),pp=(v,t)=>t>0?(v/t*100).toFixed(1)+'%':'',netC=(v,r,c,row)=>/本期損益|淨資產/.test(row[0])&&c==1?{font:{bold:true,sz:12,color:{rgb:v<0?'C00000':'375623'}}}:null,IVC={外幣存款:'DDEBF7',投資:'FFF2CC',保險:'EAE0F5'};
+ const LSP=loanSplit(),CF=cfs(),PL=pnl(),BL=bs(),pp=(v,t)=>t>0?(v/t*100).toFixed(1)+'%':'',netC=(v,r,c,row)=>/本期損益|淨資產/.test(row[0])&&c==1?{font:{bold:true,sz:12,color:{rgb:v<0?'C00000':'375623'}}}:null,IVC={外幣存款:'DDEBF7',投資:'FFF2CC',保險:'EAE0F5'};
  mk('投資與保險',[['項目','類別','幣別','原幣金額','台幣']].concat(inv.map(x=>[x.n,x.t,x.c,+x.a||0,Math.round(twd(x))]),[['合計','','','',Math.round(inv.reduce((a,x)=>a+twd(x),0))]]),[24,10,7,14,14],{hc:'7030A0',tc:'EAE0F5',cell:(v,r,c)=>c==1&&IVC[v]?{fill:fill(IVC[v]),font:{bold:true},alignment:{horizontal:'center'}}:null});
  const pl=[['項目','金額','占比']],plf=[null];pl.push(['收入','','']);plf.push(null);PL.inc.forEach(([k,v])=>{pl.push([k,v,pp(v,PL.ti)]);plf.push('EAF4E4')});pl.push(['收入合計',PL.ti,'']);plf.push(null);pl.push(['支出','','']);plf.push(null);PL.exp.forEach(([k,v])=>{pl.push([k,v,pp(v,PL.te)]);plf.push('FBE9E1')});pl.push(['支出合計',PL.te,''],['本期損益（收入－支出）',PL.net,'']);plf.push(null,null);
  mk('損益表',pl,[30,14,9],{hc:'375623',nf:1,secC:{收入:'548235',支出:'C55A11'},rf:plf,cell:netC});
+ const cf=[['項目','金額'],['營業活動',''],...CF.op,['營業活動淨現金',CF.opT],['投資活動',''],...CF.ivs,['投資活動淨現金',CF.ivT],['籌資活動',''],...CF.fin,['籌資活動淨現金',CF.fT],['本期現金淨變動',CF.net],['損益 → 現金調節',''],['本期損益（損益表）',CF.P.net],['減：'+CF.fin[0][0],CF.fin[0][1]],['減：'+CF.fin[1][0],CF.fin[1][1]],['減：'+CF.ivs[0][0],CF.ivs[0][1]],['減：'+CF.ivs[1][0],CF.ivs[1][1]],['減：'+CF.fin[2][0],CF.fin[2][1]],['＝本期現金淨變動',CF.net]];
+ mk('現金流量表',cf,[34,14],{hc:'1F4E79',nf:1,secC:{營業活動:'548235',投資活動:'7030A0',籌資活動:'C55A11','損益 → 現金調節':'595959'},cell:(v,r,c,row)=>/淨現金|現金淨變動/.test(row[0])&&c==1?{font:{bold:true,sz:12,color:{rgb:v<0?'C00000':'375623'}}}:null});
  const al=[['項目','金額','占比']],alf=[null],abd=new Set();al.push(['資產','','']);alf.push(null);
  BL.cats.filter(c=>c[1]).forEach(([c,v])=>{al.push([c,v,pp(v,BL.ta)]);alf.push('DDEBF7');abd.add(al.length-1);BL.assets.filter(x=>x[2]==c).forEach(([k,v2])=>{al.push(['　'+k,v2,pp(v2,BL.ta)]);alf.push('F3F8FD')})});
  al.push(['資產合計',BL.ta,'']);alf.push(null);al.push(['負債','','']);alf.push(null);BL.liab.forEach(([k,v])=>{al.push([k,v,pp(v,BL.tl)]);alf.push('FBE9E1')});al.push(['負債合計',BL.tl,''],['淨資產（資產－負債）',BL.eq,'']);alf.push(null,null);
@@ -528,7 +550,7 @@ function buildWB(){
  mk('分期',[['項目','銀行','本期金額','期別','剩餘期數','未到期金額','預計結清']].concat(txs.filter(t=>t.ins&&t.amt>0).map(t=>{const r=t.ins[1]-t.ins[0];return[t.name,t.b,t.amt,t.ins[0]+'/'+t.ins[1],r,t.amt*r,r?(/^\d{5}$/.test(mon)?addM(mon,r):'+'+r+'月'):'最後一期']})),[24,7,11,8,9,12,11],{hc:'C55A11',cell:(v,r,c)=>c==4?{fill:fill(v>0?'FFF2CC':'E2EFDA'),alignment:{horizontal:'center'}}:null});
  const mi=x=>(+x.c>0?Math.min(+x.a||0,+x.c):(+x.a||0))*(+x.r||0)/1200;
  mk('存款',[['帳戶','利率%','計息上限','金額','月息']].concat(sav.map(x=>[x.n,+x.r||0,+x.c||'',+x.a||0,Math.round(mi(x))]),[['合計','','',SD.dep||0,Math.round(SD.recv||0)]]),[22,9,11,12,10],{hc:'2E75B6',tc:'DDEBF7',zebra:1});
- mk('負債利息',[['項目','金額','說明']].concat(debt.t.map((x,i)=>['房貸第'+(i+1)+'筆',+x.a||0,'利率 '+x.r+'%，月息 '+Math.round((+x.a||0)*(+x.r||0)/1200)]),[['房貸總額',debt.m,'本人負擔 '+debt.s+'%'],['本人負擔房貸',SD.mine||0,''],['信貸餘額',debt.l||0,'利率 '+debt.lr+'%'],['信用卡分期未到期',SD.ins||0,''],['負債合計（本人）',SD.tot||0,''],['存款合計',SD.dep||0,''],['存款 / 負債（倍）',SD.tot?+(SD.dep/SD.tot).toFixed(2):'',''],['淨資產',(SD.dep||0)-(SD.tot||0),''],['每月收息',Math.round(SD.recv||0),''],['每月付息（本人）',Math.round(SD.paid||0),'房貸 '+Math.round(SD.mineI||0)+' ＋ 信貸 '+Math.round(SD.lI||0)],['每月淨息',Math.round(SD.net||0),'']]),[24,14,36],{hc:'C00000',tc:'FBE9E1',zebra:1,cell:netC});
+ mk('負債利息',[['項目','金額','說明']].concat(debt.t.map((x,i)=>['房貸第'+(i+1)+'筆',+x.a||0,'利率 '+x.r+'%，月息 '+Math.round((+x.a||0)*(+x.r||0)/1200)]),[['房貸總額',debt.m,'本人負擔 '+debt.s+'%'],['本人負擔房貸',SD.mine||0,''],['信貸餘額',debt.l||0,'利率 '+debt.lr+'%'],['信貸本月繳款',LSP.cp,'本金 '+fmt(LSP.cP)+' ＋ 利息 '+fmt(LSP.cI)],['信用卡分期未到期',SD.ins||0,''],['負債合計（本人）',SD.tot||0,''],['存款合計',SD.dep||0,''],['存款 / 負債（倍）',SD.tot?+(SD.dep/SD.tot).toFixed(2):'',''],['淨資產',(SD.dep||0)-(SD.tot||0),''],['每月收息',Math.round(SD.recv||0),''],['每月付息（本人）',Math.round(SD.paid||0),'房貸 '+Math.round(SD.mineI||0)+' ＋ 信貸 '+Math.round(SD.lI||0)],['每月淨息',Math.round(SD.net||0),'']]),[24,14,36],{hc:'C00000',tc:'FBE9E1',zebra:1,cell:netC});
  return wb}
 $('#xp').onclick=async()=>{const buf=XLSX.write(buildWB(),{type:'array',bookType:'xlsx'}),name='Billing_'+($('#mon').value||'export')+'.xlsx';
  try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:name,data:buf});return}}catch(e){if(e&&e.code=='declined')return;msg('匯出失敗：'+(e.message||e.code));return}
