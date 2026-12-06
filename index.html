@@ -51,7 +51,14 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <header><div><h1>信用卡月帳本</h1><div class="mu">PDF 對帳單 → 帳本、比率、利息分析 · 全部在瀏覽器內處理，不會上傳</div></div>
 <div class="acts"><button id="xp">匯出 Excel</button><button id="clr" class="gh2">清除已匯入</button><button id="cl" class="dg">清空所有資料</button></div></header>
 <div id="kpi" class="kpi"></div>
-<nav id="nav"><button data-t="b">Ledger</button><button data-t="c">Joint Fund</button><button data-t="d">Analysis</button><button data-t="f">Reports</button><button data-t="e">Balance Sheet</button><button data-t="a">Import</button></nav>
+<nav id="nav"><button data-t="b">Ledger</button><button data-t="c">Joint Fund</button><button data-t="d">Analysis</button><button data-t="f">Reports</button><button data-t="e">Balance Sheet</button><button data-t="g">Master</button><button data-t="a">Import</button></nav>
+<section class="card" data-t="g"><h2>Master 長期主檔 <span id="mcount" class="mu"></span></h2>
+<div class="mu" style="margin-bottom:8px;line-height:1.7">每月月初，把上月底的餘額與損益存成一筆記錄（先在 Import 頁填帳本月份、更新餘額、匯入帳單）；再「匯出主檔」存到雲端。下次開啟先「匯入主檔」，就能接著記。基準月只記餘額，從下一個月起才有勾稽。資料存在這個瀏覽器，請定期匯出備份。</div>
+<div class="row"><label>基準月（期初）<input id="mb" size="6" placeholder="11511"></label><button id="madd">存入主檔</button><button id="mex" class="gh2">匯出主檔（.json）</button><button id="mim" class="gh2">匯入主檔</button><button id="mxl" class="gh2">匯出 Excel</button><input type="file" id="mfile" accept=".json,application/json" hidden></div>
+<div id="mst" class="mu" style="margin-top:8px;line-height:1.6"></div></section>
+<section class="card" data-t="g"><h2>月度記錄</h2><div class="w"><table id="mtab"></table></div></section>
+<section class="card" data-t="g"><h2>淨資產勾稽</h2><div class="w"><table id="mrc"></table></div></section>
+<section class="card" data-t="g"><h2>長期趨勢</h2><div class="g2"><div><canvas id="m1"></canvas></div><div><canvas id="m2"></canvas></div></div><div style="max-width:560px;margin:12px auto 0"><canvas id="m3"></canvas></div></section>
 <section class="card" data-t="a"><h2>匯入對帳單</h2>
 <div class="row"><label>帳本月份 <input id="mon" placeholder="11511" size="7"></label>
 <label>PDF 密碼（若有）<input id="pw" type="password" size="12"></label>
@@ -100,7 +107,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261206-10（存款負債比移前、含目錄）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261206-11（含 Master 長期主檔）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -402,7 +409,7 @@ function report(){if(!$('#pl'))return;reportCF();Chart.defaults.color=getCompute
  $('#bs').innerHTML='<tr><th>項目</th><th class=n>金額</th><th class=n>占比</th></tr>'+hd('資產')+(B.cats.filter(c=>c[1]).map(([c,v])=>`<tr class=gh><td><b>${c}</b></td><td class=n><b>${fmt(v)}</b></td><td class="n mu">${pc(v,B.ta)}</td></tr>`+rows(B.assets.filter(x=>x[2]==c),B.ta)).join('')||'<tr><td class=mu colspan=3>尚未輸入資產金額（「Balance Sheet」頁）</td></tr>')+sub('資產合計',fmt(B.ta))+hd('負債')+rows(B.liab,B.tl)+sub('負債合計',fmt(B.tl))
   +`<tr class=gh><td><b>淨資產（資產 − 負債）</b></td><td class="n ${B.eq<0?'wa':'ok'}"><b>${sg(B.eq)}</b></td><td></td></tr>`+sub('負債 ＋ 淨資產',fmt(B.tl+B.eq));
  pie('c3','收入構成',P.inc);pie('c4','支出構成',P.exp);pie('c5','資產構成（類別）',B.cats);pie('c8','資產明細',B.assets);pie('c6','負債構成',B.liab);pie('c7','資金來源（負債 vs 淨資產）',[['負債',B.tl],['淨資產',B.eq]])}
-function tab(t){document.querySelectorAll('section[data-t]').forEach(e=>{e.hidden=e.dataset.t!=t});document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));LS.s('tab2',t);window.scrollTo(0,0)}
+function tab(t){document.querySelectorAll('section[data-t]').forEach(e=>{e.hidden=e.dataset.t!=t});document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));LS.s('tab2',t);if(t=='g')drawMaster();window.scrollTo(0,0)}
 $('#nav').onclick=e=>{const t=e.target.dataset&&e.target.dataset.t;if(t)tab(t)};
 $('#sv').addEventListener('input',e=>{const t=e.target,x=sav[+t.dataset.i];if(!x)return;if(t.classList.contains('sn'))x.n=t.value;else if(t.classList.contains('sr'))x.r=+t.value||0;else if(t.classList.contains('sc'))x.c=num(t.value)||0;else if(t.classList.contains('sa'))x.a=num(t.value)||0;save();calcSD();kpi()});
 $('#sv').addEventListener('click',e=>{if(e.target.classList.contains('sd')){sav.splice(+e.target.dataset.i,1);save();drawSav();kpi()}});
@@ -733,6 +740,60 @@ $('#xp').onclick=async()=>{let buf=XLSX.write(buildWB(),{type:'array',bookType:'
  try{buf=await addCharts(buf,'報告分析',window.__charts)}catch(e){console.warn(e);msg('圖表加入失敗，已匯出不含圖表的版本')}
  try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:name,data:buf});return}}catch(e){if(e&&e.code=='declined')return;msg('匯出失敗：'+(e.message||e.code));return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();a.remove()};
+/* ===== Master：長期主檔（每月存一筆，匯出成檔案存雲端） ===== */
+let master=LS.g('master',null)||{base:'11511',records:[]};
+const mSave=()=>LS.s('master',master),mNum=x=>Math.round(+x||0),mMsg=t=>{const e=$('#mst');if(e)e.textContent=t};
+async function dlFile(buf,name,type){try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:name,data:buf});return}}catch(e){if(e&&e.code=='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:type||'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function mRecord(){calcSD();const m=($('#mon').value||'').trim();if(!/^\d{5}$/.test(m))return null;
+ const P=pnl(),C=cfs(),B=bs(),L=loanSplit(),k=c=>items.filter(x=>kindOf(x.n)==c).reduce((a,x)=>a+(+x.a||0),0),cats={},liab={};
+ B.cats.forEach(([n,v])=>{cats[n]=mNum(v)});B.liab.forEach(([n,v])=>{liab[n]=mNum(v)});
+ return{m,t:Date.now(),eq:mNum(B.eq),ta:mNum(B.ta),tl:mNum(B.tl),cats,liab,dep:mNum(sav.reduce((a,x)=>a+(+x.a||0),0)),
+  pl:{ti:mNum(P.ti),te:mNum(P.te),net:mNum(P.net),nc:mNum(P.nc),netAll:mNum(P.netAll)},cf:{op:mNum(C.opT),iv:mNum(C.ivT),fin:mNum(C.fT),pool:mNum(C.pT),net:mNum(C.net)},
+  fundD:mNum(C.fundD),buy:mNum(k('投資')),prem:mNum(k('保費')),cP:mNum(L.cP),mP:mNum(L.mP),fx:+FXR||0,
+  sav:sav.map(x=>({n:x.n,a:mNum(x.a)})),inv:inv.map(x=>({n:x.n,t:x.t,c:x.c,a:+x.a||0,r:+x.r||0,twd:mNum(twd(x))}))}}
+/* 勾稽：現金與淨資產兩個角度，對上月（連續月份才算） */
+function mRecon(c,p){if(!p||mIdx(p.m)+1!=mIdx(c.m))return null;const g=k=>(c.cats[k]||0)-(p.cats[k]||0),dEq=c.eq-p.eq,exp=c.pl.netAll-c.fundD,gain=g('投資')-c.buy,fxd=g('外幣存款'),re=g('不動產'),oth=dEq-exp-gain-fxd-re,cashD=c.dep-p.dep;
+ return{dEq,exp,gain,fxd,re,oth,cashD,cashX:cashD-c.cf.net}}
+function mAdd(){const r=mRecord();if(!r){mMsg('請先在 Import 頁填入帳本月份（民國年月，例如 11511）。');return}
+ const i=master.records.findIndex(x=>x.m==r.m);if(i>=0)master.records[i]=r;else master.records.push(r);master.records.sort((a,b)=>a.m<b.m?-1:1);mSave();drawMaster();
+ mMsg((i>=0?'已更新 ':'已存入 ')+r.m+'　淨資產 '+fmt(r.eq)+(r.m<=master.base?'（基準月，只記餘額）':'')+'。記得匯出主檔存到雲端。')}
+async function mExport(){const rs=master.records,last=rs.length?rs[rs.length-1].m:'empty',data=JSON.stringify({app:'ledger-master',v:1,base:master.base,exported:new Date().toISOString(),records:rs},null,1);
+ await dlFile(new TextEncoder().encode(data),'ledger_master_'+last+'.json','application/json');mMsg('已匯出主檔（'+rs.length+' 筆）。請把檔案存到雲端。')}
+function mImport(file){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||d.app!='ledger-master'||!Array.isArray(d.records))throw new Error('不是主檔格式');
+  let add=0,upd=0,skip=0;d.records.forEach(r=>{if(!r||!/^\d{5}$/.test(String(r.m))||typeof r.eq!='number'||!r.cats||!r.pl||!r.cf){skip++;return}
+   const i=master.records.findIndex(x=>x.m==r.m);if(i<0){master.records.push(r);add++}else if((r.t||0)>(master.records[i].t||0)){master.records[i]=r;upd++}else skip++});
+  if(!master.records.length||add&&master.records.length==add)master.base=d.base||master.base;master.records.sort((a,b)=>a.m<b.m?-1:1);mSave();drawMaster();mMsg(`已匯入：新增 ${add}、更新 ${upd}、略過 ${skip}（較舊或格式不符）。`)}catch(e){mMsg('匯入失敗：'+e.message)}};fr.readAsText(file)}
+async function mXlsx(){const rs=master.records;if(!rs.length){mMsg('主檔還沒有記錄。');return}
+ const H={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F6E56'}},alignment:{horizontal:'center'}},st=(ws,row0)=>{const R=XLSX.utils.decode_range(ws['!ref']);for(let r=R.s.r;r<=R.e.r;r++)for(let c=R.s.c;c<=R.e.c;c++){const x=ws[XLSX.utils.encode_cell({r,c})];if(!x)continue;if(r==0)x.s=H;else if(x.t=='n')x.z='#,##0'}};
+ const hd=['月份','淨資產','資產','負債','台幣存款','外幣存款','投資','保險','不動產','信貸餘額','收入','支出','損益（現金基礎）','非現金收益','損益（含非現金）','營業活動','投資活動','籌資活動','公積金往來','現金淨變動','公積金增減（我的份）','淨資產變動','預期變動','投資評價（推算）','外幣存款變動','不動產評價','其他差異','現金勾稽差額'],
+  rows=rs.map((r,i)=>{const q=r.m>master.base?mRecon(r,rs[i-1]):null,ln=Object.entries(r.liab).find(([k])=>k=='信貸');return[r.m,r.eq,r.ta,r.tl,r.cats['台幣存款']||0,r.cats['外幣存款']||0,r.cats['投資']||0,r.cats['保險']||0,r.cats['不動產']||0,ln?ln[1]:0,r.pl.ti,r.pl.te,r.pl.net,r.pl.nc,r.pl.netAll,r.cf.op,r.cf.iv,r.cf.fin,r.cf.pool,r.cf.net,r.fundD].concat(q?[q.dEq,q.exp,q.gain,q.fxd,q.re,q.oth,q.cashX]:['','','','','','',''])});
+ const w1=XLSX.utils.aoa_to_sheet([hd].concat(rows));st(w1);w1['!cols']=hd.map((h,i)=>({wch:i?13:9}));
+ const dt=[['月份','項目','類別','幣別','原幣金額','年利率%','台幣']];rs.forEach(r=>{(r.sav||[]).forEach(x=>dt.push([r.m,x.n,'台幣存款','TWD',x.a,'',x.a]));(r.inv||[]).forEach(x=>dt.push([r.m,x.n,x.t,x.c,x.a,x.r||'',x.twd]))});
+ const w2=XLSX.utils.aoa_to_sheet(dt);st(w2);w2['!cols']=[{wch:9},{wch:26},{wch:10},{wch:7},{wch:14},{wch:9},{wch:14}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'月度摘要');XLSX.utils.book_append_sheet(wb,w2,'餘額明細');
+ await dlFile(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'ledger_master_'+rs[rs.length-1].m+'.xlsx');mMsg('已匯出 Excel（月度摘要、餘額明細）。')}
+function drawMaster(){if(!$('#mtab'))return;const rs=master.records,sg=n=>(n>=0?'+':'−')+fmt(Math.abs(n));$('#mb').value=master.base;
+ $('#mcount').textContent=rs.length?'（'+rs.length+' 筆：'+rs[0].m+(rs.length>1?' ～ '+rs[rs.length-1].m:'')+'）':'（尚無記錄）';
+ $('#mtab').innerHTML='<tr><th>月份</th><th class=n>淨資產</th><th class=n>變動</th><th class=n>損益（含非現金）</th><th class=n>現金淨變動</th><th class=n>其他差異</th><th></th></tr>'+(rs.length?rs.slice().reverse().map(r=>{const i=rs.indexOf(r),isB=r.m<=master.base,q=isB?null:mRecon(r,rs[i-1]);
+  return`<tr><td><b>${esc(r.m)}</b>${isB?' <span class=mu>基準</span>':''}</td><td class=n>${fmt(r.eq)}</td><td class="n ${q?(q.dEq<0?'wa':'ok'):''}">${q?sg(q.dEq):'—'}</td><td class="n ${r.pl.netAll<0?'wa':'ok'}">${sg(r.pl.netAll)}</td><td class="n ${r.cf.net<0?'wa':''}">${sg(r.cf.net)}</td><td class="n ${q&&Math.abs(q.oth)>5000?'wa':''}">${q?sg(q.oth):'—'}</td><td><button class="gh2 mdl" data-m="${esc(r.m)}">刪</button></td></tr>`}).join(''):'<tr><td colspan=7 class=mu>尚無記錄。到 Import 頁填入帳本月份、更新餘額後，按上方「存入主檔」。</td></tr>');
+ /* 勾稽明細（最近一個可勾稽的月份） */
+ let li=-1;for(let i=rs.length-1;i>0;i--)if(rs[i].m>master.base&&mRecon(rs[i],rs[i-1])){li=i;break}
+ if(li<0)$('#mrc').innerHTML='<tr><td class=mu>尚無可勾稽的月份：需要基準月（'+esc(master.base)+'）和連續的下一個月都存入主檔。</td></tr>';
+ else{const c=rs[li],p=rs[li-1],q=mRecon(c,p),R=(a,b,n)=>`<tr><td>${a}${n?`<div class=mu>${n}</div>`:''}</td><td class=n>${b}</td></tr>`;
+  $('#mrc').innerHTML=`<tr><th>${esc(p.m)} → ${esc(c.m)} 淨資產勾稽</th><th class=n>金額</th></tr>`+R('期初淨資產（'+esc(p.m)+'）',fmt(p.eq))+R('＋ 本期損益（含非現金收益）',sg(c.pl.netAll),'損益表')+R('− 公積金帳戶增減（我的份）',sg(-c.fundD),'這筆錢存在公積金帳戶，目前不在資產負債表內')+R('＋ 投資評價損益（推算）',sg(q.gain),'投資市值變動 − 本期買入 '+fmt(c.buy))+R('＋ 外幣存款變動（匯兌＋利息）',sg(q.fxd))+R('＋ 不動產評價變動',sg(q.re))
+   +R('＋ 其他差異',`<b class="${Math.abs(q.oth)>5000?'wa':'ok'}">${sg(q.oth)}</b>`,'保單實際增值與預定利率的差、漏記或填錯；絕對值大於 5,000 請檢查')+`<tr class=gh><td><b>＝ 期末淨資產（${esc(c.m)}）</b></td><td class=n><b>${fmt(c.eq)}</b></td></tr>`
+   +`<tr><td colspan=2 class=mu style="padding-top:10px"><b>現金勾稽</b>：台幣存款變動 ${sg(q.cashD)}，現金流量表淨變動 ${sg(c.cf.net)}，差額 <b class="${Math.abs(q.cashX)>2000?'wa':'ok'}">${sg(q.cashX)}</b>（差額大代表有收支沒記到，或存款餘額填錯）</td></tr>`}
+ /* 趨勢圖 */
+ if(typeof Chart!='undefined'&&rs.length){Chart.defaults.color=getComputedStyle(document.body).color;const L=rs.map(r=>r.m),opt=(t,st)=>({responsive:true,plugins:{title:{display:true,text:t}},scales:st?{x:{stacked:true},y:{stacked:true}}:{}});
+  chart('m1',{type:'line',data:{labels:L,datasets:[{label:'淨資產',data:rs.map(r=>r.eq),borderColor:PAL[0],backgroundColor:PAL[0],borderWidth:3,tension:.2},{label:'資產',data:rs.map(r=>r.ta),borderColor:PAL[2],backgroundColor:PAL[2],tension:.2},{label:'負債',data:rs.map(r=>r.tl),borderColor:PAL[1],backgroundColor:PAL[1],tension:.2}]},options:opt('淨資產、資產與負債')});
+  chart('m2',{type:'bar',data:{labels:L,datasets:['台幣存款','外幣存款','投資','保險','不動產'].map((k,i)=>({label:k,data:rs.map(r=>r.cats[k]||0),backgroundColor:PAL[i]}))},options:opt('資產配置變化',1)});
+  chart('m3',{type:'bar',data:{labels:L,datasets:[{label:'損益（含非現金）',data:rs.map(r=>r.pl.netAll),backgroundColor:PAL[2]},{label:'現金淨變動',data:rs.map(r=>r.cf.net),backgroundColor:PAL[0]}]},options:opt('每月損益與現金淨變動')})}}
+$('#madd').onclick=mAdd;$('#mex').onclick=mExport;$('#mxl').onclick=mXlsx;$('#mim').onclick=()=>$('#mfile').click();
+$('#mfile').onchange=e=>{const f=e.target.files[0];if(f)mImport(f);e.target.value=''};
+$('#mb').addEventListener('input',()=>{const v=$('#mb').value.trim();if(/^\d{5}$/.test(v)){master.base=v;mSave();drawMaster()}});
+$('#mtab').addEventListener('click',e=>{const t=e.target;if(!t.classList.contains('mdl'))return;if(t.dataset.arm!='1'){t.dataset.arm='1';t.textContent='確定刪除？';setTimeout(()=>{t.dataset.arm='';t.textContent='刪'},3000);return}
+ master.records=master.records.filter(x=>x.m!=t.dataset.m);mSave();drawMaster();mMsg('已刪除 '+t.dataset.m+'。')});
 function drawPay(){
  const by={};txs.forEach(t=>{(by[t.b]=by[t.b]||{});(by[t.b][t.g]=by[t.b][t.g]||[]).push(t)});
  let h='<tr><th></th><th>日期</th><th>卡</th><th>明細</th><th class=n>金額</th></tr>';
