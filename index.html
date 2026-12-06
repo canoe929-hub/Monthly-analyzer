@@ -100,7 +100,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261206-7（報告含圓餅圖）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261206-8（報告含多種圖表）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -619,16 +619,32 @@ function buildWB(){
   /* 7 貸款與提醒 */
   const wr=loanAlerts().map(a=>a[1]).concat((AL||[]).filter(a=>a[0]).map(a=>a[1]));
   if(wr.length){sec('7　貸款進度與提醒','BF9000');wr.forEach(t=>nar(t,'FFF2CC'))}
-  /* 圖表資料（圓餅圖來源，只取金額大於 0 的項目）放在 AA:AB */
-  const PIES=[],gs=mg(sC,{border:{},font:{sz:9,color:{rgb:'7F7F7F'}},alignment:{wrapText:false}});let hr=3;
-  R['AA1']={t:'s',v:'圖表資料（自動產生，供圓餅圖使用）',s:mg(gs,{font:{bold:true}})};
-  const hp=(title,list)=>{const d=list.filter(x=>x[1]>0);if(!d.length)return;R['AA'+hr]={t:'s',v:title,s:mg(gs,{font:{bold:true}})};R['AB'+hr]={t:'s',v:'金額',s:gs};hr++;const s0=hr;
-   d.forEach(([k,v])=>{R['AA'+hr]={t:'s',v:String(k),s:gs};R['AB'+hr]={t:'n',v:Math.round(v),s:gs,z:'#,##0'};hr++});
-   PIES.push({title,cats:d.map(x=>String(x[0])),vals:d.map(x=>Math.round(x[1])),ref:{c:"'報告分析'!$AA$"+s0+':$AA$'+(hr-1),v:"'報告分析'!$AB$"+s0+':$AB$'+(hr-1)}});hr++};
-  hp('收入構成',PL.inc);hp('支出構成',PL.exp);hp('資產構成（類別）',BL.cats);hp('負債構成',BL.liab);
-  if(txs.length){const bc={};txs.forEach(t=>{bc[t.c]=(bc[t.c]||0)+t.amt});hp('刷卡消費（類別）',Object.entries(bc).sort((a,b)=>b[1]-a[1]))}
-  window.__pies=PIES;
-  R['!ref']='A1:AB'+Math.max(r,hr);const CW=[{wch:2},{wch:34},{wch:24},{wch:12},{wch:30},{wch:54}];CW[26]={wch:26};CW[27]={wch:12};R['!cols']=CW;R['!merges']=mgs;R['!rows']=rws;
+  /* 圖表資料（圖表來源）放在 AK 起的欄位；圖表由匯出時寫入 */
+  const CH=[],gs=mg(sC,{border:{},font:{sz:9,color:{rgb:'7F7F7F'}},alignment:{wrapText:false}}),gb=mg(gs,{font:{bold:true}}),CC0=36,SN="'報告分析'!";let hr=3,mxc=CC0+1;
+  const cl=n=>{let t='';n++;while(n){const m=(n-1)%26;t=String.fromCharCode(65+m)+t;n=Math.floor((n-1)/26)}return t};
+  R[cl(CC0)+'1']={t:'s',v:'圖表資料（自動產生，供圖表使用，請勿刪除）',s:gb};
+  const hp=(kind,title,cats,series,o)=>{if(!cats.length)return;R[cl(CC0)+hr]={t:'s',v:title,s:gb};series.forEach((s,j)=>{R[cl(CC0+1+j)+hr]={t:'s',v:s.n,s:gs}});mxc=Math.max(mxc,CC0+series.length);
+   const hdr=hr;hr++;const s0=hr;cats.forEach((c,i)=>{R[cl(CC0)+hr]={t:'s',v:String(c),s:gs};series.forEach((s,j)=>{R[cl(CC0+1+j)+hr]={t:'n',v:Math.round(s.v[i]||0),s:gs,z:'#,##0'}});hr++});const e=hr-1,rg=c=>SN+'$'+cl(c)+'$'+s0+':$'+cl(c)+'$'+e;
+   CH.push(Object.assign({kind,title,cats:cats.map(String),catRef:rg(CC0),series:series.map((s,j)=>({n:s.n,c:s.c,v:s.v.map(x=>Math.round(x||0)),ref:rg(CC0+1+j),nref:SN+'$'+cl(CC0+1+j)+'$'+hdr}))},o||{}));hr++},
+   pie=(title,list)=>{const d=list.filter(x=>x[1]>0);if(d.length)hp('pie',title,d.map(x=>x[0]),[{n:'金額',v:d.map(x=>x[1])}])};
+  pie('收入構成',PL.inc);pie('支出構成',PL.exp);pie('資產構成（類別）',BL.cats);pie('負債構成',BL.liab);
+  if(txs.length){const bc={};txs.forEach(t=>{bc[t.c]=(bc[t.c]||0)+t.amt});pie('刷卡消費（類別）',Object.entries(bc).sort((a,b)=>b[1]-a[1]))}
+  const sgc=v=>v<0?'C00000':'548235';
+  hp('col','收支對比',['收入合計','支出合計','損益（現金基礎）','損益（含非現金收益）'],[{n:'金額',v:[ti,te,PL.net,PL.netAll]}],{lbl:1,pt:['548235','C55A11',PL.net<0?'C00000':'2E75B6',PL.netAll<0?'C00000':'7030A0']});
+  hp('col','現金流量（本期）',['營業活動','投資活動','籌資活動','共同公積金往來','現金淨變動'],[{n:'金額',v:[CF.opT,CF.ivT,CF.fT,CF.pT,CF.net]}],{lbl:1,pt:[sgc(CF.opT),sgc(CF.ivT),sgc(CF.fT),sgc(CF.pT),CF.net<0?'C00000':'2E75B6']});
+  {const AC={台幣存款:'2E75B6',外幣存款:'9DC3E6',投資:'FFC000',保險:'B4A7D6',不動產:'70AD47'},LC=['C55A11','ED7D31','F4B183','F8CBAD'],ac=BL.cats.filter(c=>c[1]>0),lb=BL.liab.filter(c=>c[1]>0),
+   se=ac.map(c=>({n:c[0],c:AC[c[0]],v:[c[1],0]})).concat(lb.map((c,i)=>({n:c[0],c:LC[i%4],v:[0,c[1]]})),eq>0?[{n:'淨資產',c:'548235',v:[0,eq]}]:[]);
+   if(se.length)hp('colstack','資產負債表圖（資產＝負債＋淨資產）',['資產','負債＋淨資產'],se)}
+  {const ex=PL.exp.filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);if(ex.length)hp('bar','支出項目排行',ex.map(x=>x[0]),[{n:'金額',c:'C55A11',v:ex.map(x=>x[1])}],{lbl:1})}
+  {const A0=cAmort(),mk0=/^\d{5}$/.test($('#mon').value)?mIdx($('#mon').value):0;
+   if(A0&&A0.pay>0&&mk0){let bal=A0.open,k=mk0;const pj=[];for(let i=0;i<120&&bal>0;i++,k++){const it=Math.round(bal*(+debt.lr||0)/1200),pr=Math.min(Math.max(A0.pay-it,0),bal);bal-=pr;pj.push({m:ymOf(k),it,pr,cl:Math.round(bal)});if(pr<=0)break}
+    const p12=pj.slice(0,12);if(p12.length)hp('colstack','信貸每月本金與利息（未來 12 期）',p12.map(x=>x.m),[{n:'本金',c:'548235',v:p12.map(x=>x.pr)},{n:'利息',c:'C55A11',v:p12.map(x=>x.it)}]);
+    if(pj.length>1)hp('line','信貸餘額走勢（至還清）',pj.map(x=>x.m),[{n:'期末餘額',c:'2E75B6',v:pj.map(x=>x.cl)}])}}
+  if(hist.length){const hm=hist.map(h=>h.m).concat(mon),cn0=(PL.exp[0]||[0,0])[1];
+   hp('col','近月卡費合計',hm,[{n:'卡費合計',c:'2E75B6',v:hist.map(h=>h.c||0).concat(cn0)}],{lbl:1});
+   hp('colstack','近月消費／投資／還款比率（%）',hm,['消費','投資','還款'].map((n,i)=>({n,c:['2E75B6','FFC000','C55A11'][i],v:hist.map(h=>(h.r[i]||0)*100).concat((RR[i]||0)*100)})))}
+  window.__charts=CH;
+  R['!ref']='A1:'+cl(mxc+1)+Math.max(r,hr);const CW=[{wch:2},{wch:34},{wch:24},{wch:12},{wch:30},{wch:54}];CW[CC0]={wch:30};for(let c=CC0+1;c<=mxc;c++)CW[c]={wch:11};R['!cols']=CW;R['!merges']=mgs;R['!rows']=rws;
   XLSX.utils.book_append_sheet(wb,R,'報告分析');wb.SheetNames.unshift(wb.SheetNames.splice(wb.SheetNames.indexOf('報告分析'),1)[0])}
  const cr=ckRows(),M=cm();
  mk('繳款清單',[['已轉入','卡費','應繳金額','截止日','扣繳帳戶']].concat(cr.map(r=>[CK[M+'|'+r.b]?'V':'',r.n,r.a,due[r.b]?fd(due[r.b]):'',accts[r.b]||''])),[8,24,12,12,32],{hc:'BF9000',rf:[null].concat(cr.map(r=>CK[M+'|'+r.b]?'E2EFDA':'FFF2CC')),cell:(v,r,c)=>c==0&&v=='V'?{font:{bold:true,color:{rgb:'375623'}},alignment:{horizontal:'center'}}:null});
@@ -640,9 +656,9 @@ function buildWB(){
  mk('存款',[['帳戶','利率%','計息上限','金額','月息']].concat(sav.map(x=>[x.n,+x.r||0,+x.c||'',+x.a||0,Math.round(mi(x))]),[['合計','','',SD.dep||0,Math.round(SD.recv||0)]]),[22,9,11,12,10],{hc:'2E75B6',tc:'DDEBF7',zebra:1});
  mk('負債利息',[['項目','金額','說明']].concat(debt.t.map((x,i)=>['房貸第'+(i+1)+'筆',+x.a||0,'利率 '+x.r+'%，月息 '+Math.round((+x.a||0)*(+x.r||0)/1200)]),[['房貸總額',debt.m,'本人負擔 '+debt.s+'%'],['本人負擔房貸',SD.mine||0,''],['信貸餘額',debt.l||0,'利率 '+debt.lr+'%'],['信貸本月繳款',LSP.cp,'本金 '+fmt(LSP.cP)+' ＋ 利息 '+fmt(LSP.cI)],['信用卡分期未到期',SD.ins||0,''],['負債合計（本人）',SD.tot||0,''],['存款合計',SD.dep||0,''],['存款 / 負債（倍）',SD.tot?+(SD.dep/SD.tot).toFixed(2):'',''],['淨資產',(SD.dep||0)-(SD.tot||0),''],['每月收息',Math.round(SD.recv||0),''],['每月付息（本人）',Math.round(SD.paid||0),'房貸 '+Math.round(SD.mineI||0)+' ＋ 信貸 '+Math.round(SD.lI||0)],['每月淨息',Math.round(SD.net||0),'']]),[24,14,36],{hc:'C00000',tc:'FBE9E1',zebra:1,cell:netC});
  return wb}
-/* 在已產生的 xlsx 裡寫入原生圓餅圖（Excel 內可點選、可編輯） */
-async function addPieCharts(buf,sheetName,pies){
- if(!pies||!pies.length||typeof JSZip=='undefined')return buf;
+/* 在已產生的 xlsx 裡寫入原生圖表（圓餅、柱狀、橫條、堆疊柱、折線；Excel 內可點選、可編輯） */
+async function addCharts(buf,sheetName,charts){
+ if(!charts||!charts.length||typeof JSZip=='undefined')return buf;
  const z=await JSZip.loadAsync(buf),X=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const wbx=await z.file('xl/workbook.xml').async('string'),rl=await z.file('xl/_rels/workbook.xml.rels').async('string');
  const st=[...wbx.matchAll(/<sheet\b[^>]*>/g)].map(m=>m[0]).find(t=>t.includes('name="'+X(sheetName)+'"'));if(!st)return buf;
@@ -653,21 +669,31 @@ async function addPieCharts(buf,sheetName,pies){
  const nd=Object.keys(z.files).filter(f=>/^xl\/drawings\/drawing\d+\.xml$/.test(f)).length+1,nc=Object.keys(z.files).filter(f=>/^xl\/charts\/chart\d+\.xml$/.test(f)).length;
  const COL=['2E75B6','C55A11','548235','BF9000','7030A0','1F4E79','A9D18E','F4B183','9DC3E6','FFD966','B4A7D6','7F7F7F','C00000','00B0F0'];
  const NS='xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
- const chartXml=p=>{const n=p.vals.length,cache=(a,num)=>a.map((v,i)=>`<c:pt idx="${i}"><c:v>${num?v:X(v)}</c:v></c:pt>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace ${NS}><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="zh-TW" sz="1200" b="1"/><a:t>${X(p.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:pieChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/>`
-  +p.vals.map((v,i)=>`<c:dPt><c:idx val="${i}"/><c:bubble3D val="0"/><c:spPr><a:solidFill><a:srgbClr val="${COL[i%COL.length]}"/></a:solidFill><a:ln w="12700"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:dPt>`).join('')
-  +`<c:dLbls><c:numFmt formatCode="0.0%" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900"/></a:pPr><a:endParaRPr lang="zh-TW"/></a:p></c:txPr><c:dLblPos val="bestFit"/><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/><c:showLeaderLines val="1"/></c:dLbls>`
-  +`<c:cat><c:strRef><c:f>${X(p.ref.c)}</c:f><c:strCache><c:ptCount val="${n}"/>${cache(p.cats,0)}</c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>${X(p.ref.v)}</c:f><c:numCache><c:formatCode>#,##0</c:formatCode><c:ptCount val="${n}"/>${cache(p.vals,1)}</c:numCache></c:numRef></c:val></c:ser><c:firstSliceAng val="0"/></c:pieChart></c:plotArea><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`};
+ const fx=c=>`<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>`,pts=(a,num)=>a.map((v,i)=>`<c:pt idx="${i}"><c:v>${num?v:X(v)}</c:v></c:pt>`).join('');
+ const catX=p=>`<c:cat><c:strRef><c:f>${X(p.catRef)}</c:f><c:strCache><c:ptCount val="${p.cats.length}"/>${pts(p.cats,0)}</c:strCache></c:strRef></c:cat>`,
+  valX=s=>`<c:val><c:numRef><c:f>${X(s.ref)}</c:f><c:numCache><c:formatCode>#,##0</c:formatCode><c:ptCount val="${s.v.length}"/>${pts(s.v,1)}</c:numCache></c:numRef></c:val>`,
+  txX=s=>`<c:tx><c:strRef><c:f>${X(s.nref)}</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${X(s.n)}</c:v></c:pt></c:strCache></c:strRef></c:tx>`,
+  lblTx='<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900"/></a:pPr><a:endParaRPr lang="zh-TW"/></a:p></c:txPr>';
+ const axes=(bar,skip,min0)=>`<c:catAx><c:axId val="5001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${bar?'l':'b'}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:crossAx val="5002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/>${skip?`<c:tickLblSkip val="${skip}"/>`:''}<c:noMultiLvlLbl val="0"/></c:catAx><c:valAx><c:axId val="5002"/><c:scaling><c:orientation val="minMax"/>${min0?'<c:min val="0"/>':''}</c:scaling><c:delete val="0"/><c:axPos val="${bar?'b':'l'}"/><c:majorGridlines><c:spPr><a:ln w="6350">${fx('D9D9D9')}</a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="5001"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>`;
+ const plot=p=>{const k=p.kind,sr=p.series,n=p.cats.length;
+  if(k=='pie'){const s=sr[0];return `<c:pieChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/>`+s.v.map((v,i)=>`<c:dPt><c:idx val="${i}"/><c:bubble3D val="0"/><c:spPr>${fx(COL[i%COL.length])}<a:ln w="12700">${fx('FFFFFF')}</a:ln></c:spPr></c:dPt>`).join('')
+   +`<c:dLbls><c:numFmt formatCode="0.0%" sourceLinked="0"/>${lblTx}<c:dLblPos val="bestFit"/><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/><c:showLeaderLines val="1"/></c:dLbls>${catX(p)}${valX(s)}</c:ser><c:firstSliceAng val="0"/></c:pieChart>`}
+  if(k=='line')return `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>`+sr.map((s,i)=>`<c:ser><c:idx val="${i}"/><c:order val="${i}"/>${txX(s)}<c:spPr><a:ln w="28575" cap="rnd">${fx(s.c||COL[i%COL.length])}</a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker>${catX(p)}${valX(s)}<c:smooth val="0"/></c:ser>`).join('')+`<c:marker val="1"/><c:axId val="5001"/><c:axId val="5002"/></c:lineChart>`+axes(0,Math.max(1,Math.ceil(n/8)),sr.every(q=>q.v.every(v=>v>=0)));
+  const bar=k=='bar',stack=k=='colstack';
+  return `<c:barChart><c:barDir val="${bar?'bar':'col'}"/><c:grouping val="${stack?'stacked':'clustered'}"/><c:varyColors val="0"/>`+sr.map((s,i)=>`<c:ser><c:idx val="${i}"/><c:order val="${i}"/>${txX(s)}<c:spPr>${fx(s.c||COL[i%COL.length])}</c:spPr><c:invertIfNegative val="0"/>`
+   +(p.pt&&i==0?p.pt.map((c,j)=>`<c:dPt><c:idx val="${j}"/><c:invertIfNegative val="0"/><c:bubble3D val="0"/><c:spPr>${fx(c)}</c:spPr></c:dPt>`).join(''):'')
+   +(p.lbl&&!stack?`<c:dLbls><c:numFmt formatCode="#,##0" sourceLinked="0"/>${lblTx}<c:dLblPos val="outEnd"/><c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>`:'')
+   +`${catX(p)}${valX(s)}</c:ser>`).join('')+`<c:gapWidth val="${stack?55:80}"/>${stack?'<c:overlap val="100"/>':''}<c:axId val="5001"/><c:axId val="5002"/></c:barChart>`+axes(bar,0,sr.every(q=>q.v.every(v=>v>=0)))};
+ const chartXml=p=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace ${NS}><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="zh-TW" sz="1200" b="1"/><a:t>${X(p.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${plot(p)}</c:plotArea>${p.kind=='pie'||p.series.length>1?`<c:legend><c:legendPos val="${p.kind=='pie'?'r':'b'}"/><c:overlay val="0"/></c:legend>`:''}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
  let anchors='',drels='',ct='';
- pies.forEach((p,i)=>{const k=nc+i+1,c0=7+(i%2)*8,r0=3+Math.floor(i/2)*17;
+ charts.forEach((p,i)=>{const k=nc+i+1,c0=7+(i%2)*8,r0=3+Math.floor(i/2)*17;
   z.file(`xl/charts/chart${k}.xml`,chartXml(p));ct+=`<Override PartName="/xl/charts/chart${k}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`;
   drels+=`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${k}.xml"/>`;
   anchors+=`<xdr:twoCellAnchor><xdr:from><xdr:col>${c0}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r0}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${c0+8}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r0+16}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i+2}" name="Chart ${i+1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId${i+1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`});
  z.file(`xl/drawings/drawing${nd}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${anchors}</xdr:wsDr>`);
  z.file(`xl/drawings/_rels/drawing${nd}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${drels}</Relationships>`);
  ct+=`<Override PartName="/xl/drawings/drawing${nd}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
- let cx=await z.file('[Content_Types].xml').async('string');z.file('[Content_Types].xml',cx.replace('</Types>',ct+'</Types>'));
- /* 工作表：加入 drawing 並建立關聯 */
+ const cx=await z.file('[Content_Types].xml').async('string');z.file('[Content_Types].xml',cx.replace('</Types>',ct+'</Types>'));
  const rp=`${dir}_rels/${base}.rels`,drel=`<Relationship Id="rIdPie1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${nd}.xml"/>`;
  if(z.file(rp)){const t=await z.file(rp).async('string');z.file(rp,t.replace('</Relationships>',drel+'</Relationships>'))}else z.file(rp,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${drel}</Relationships>`);
  const root=(sx.match(/<worksheet\b[^>]*>/)||[''])[0];if(root&&!/xmlns:r=/.test(root))sx=sx.replace(root,root.replace(/>$/,' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'));
@@ -677,7 +703,7 @@ async function addPieCharts(buf,sheetName,pies){
  return await z.generateAsync({type:'uint8array',compression:'DEFLATE'})}
 
 $('#xp').onclick=async()=>{let buf=XLSX.write(buildWB(),{type:'array',bookType:'xlsx'});const name='Billing_'+($('#mon').value||'export')+'.xlsx';
- try{buf=await addPieCharts(buf,'報告分析',window.__pies)}catch(e){console.warn(e);msg('圓餅圖加入失敗，已匯出不含圖表的版本')}
+ try{buf=await addCharts(buf,'報告分析',window.__charts)}catch(e){console.warn(e);msg('圖表加入失敗，已匯出不含圖表的版本')}
  try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:name,data:buf});return}}catch(e){if(e&&e.code=='declined')return;msg('匯出失敗：'+(e.message||e.code));return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();a.remove()};
 function drawPay(){
