@@ -423,9 +423,9 @@ function drawSnaps(){if(!$('#snaps'))return;let ks=[];try{ks=Object.keys(localSt
  $('#snaps').innerHTML=R.map(({k,d})=>{const named=k[4]=='f',nm=k.replace(/^snapf?:/,''),cn=(d.items||[]).filter(x=>/卡費/.test(x.n)).reduce((s,x)=>s+(+x.a||0),0);
   if(SNR===k)return`<div class=row style="padding:5px 0;border-bottom:1px solid var(--bd)"><input id="snr" value="${esc(nm)}" size="22" maxlength="40"><button class="gh2 srok" data-k="${esc(k)}">確定</button><button class="gh2 srx" data-k="${esc(k)}">取消</button><span class=mu id="snrm"></span></div>`;
   return`<div class=row style="padding:5px 0;border-bottom:1px solid var(--bd)"><b style="min-width:54px">${esc(nm)}</b><span class=mu style="flex:1">${named?'自訂':'自動'}　${new Date(d.t).toLocaleString('zh-TW',{hour12:false})}　卡費合計 ${fmt(cn)}${!named&&cm()==nm?'　（目前）':''}</span><button class="gh2 sl" data-k="${esc(k)}">載入</button><button class="gh2 srn" data-k="${esc(k)}">改名</button><button class="gh2 sdl2" data-k="${esc(k)}">刪除</button></div>`}).join('')||'<div class=mu>尚無暫存。填入帳本月份並匯入 PDF 後會自動暫存，也可以自訂檔名另存。</div>'}
-function loadSnap(k){const d=LS.g(k,null);if(!d)return;snapLock=1;const m=d.mon!=null?d.mon:k.replace(/^snapf?:/,'');
+function loadSnap(k,q){const d=LS.g(k,null);if(!d)return;snapLock=1;const m=d.mon!=null?d.mon:k.replace(/^snapf?:/,'');
  items=d.items;ded=d.ded||0;cash=d.cash||0;if(d.sit!=null)sit=d.sit;inflow=d.inflow||[0,0,0];if(d.sav)sav=d.sav;if(d.inv)inv=ordInv(d.inv);if(d.fx)FXR=d.fx;if(d.debt)debt=d.debt;txs=(d.txs||[]).map(t=>Object.assign({},t,{snap:1}));due=d.due||{};pay=d.pay||{};payG=Object.assign({},payG,d.payG||{});acctsU=Object.assign({},d.acctsU||{});accts=Object.assign({},DEFACCT,acctsU);Object.assign(CK,d.ck||{});pdfs=[];failed=[];$('#mon').value=m;
- const tot={};txs.forEach(t=>tot[t.b]=(tot[t.b]||0)+t.amt);renderFailed();render(tot);snapLock=0;tab('b');msg('已載入暫存 '+k.replace(/^snapf?:/,''))}
+ const tot={};txs.forEach(t=>tot[t.b]=(tot[t.b]||0)+t.amt);renderFailed();render(tot);snapLock=0;if(!q){tab('b');msg('已載入暫存 '+k.replace(/^snapf?:/,''))}}
 $('#snaps').addEventListener('click',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;if(t.classList.contains('sl'))loadSnap(k);else if(t.classList.contains('srn')){SNR=k;drawSnaps();const i=$('#snr');if(i){i.focus();i.select()}}else if(t.classList.contains('srok'))snapRename(k);else if(t.classList.contains('srx')){SNR=null;drawSnaps()}else if(t.classList.contains('sdl2')){try{localStorage.removeItem(k)}catch(x){}drawSnaps()}});
 $('#snaps').addEventListener('keydown',e=>{if(e.target.id=='snr'&&e.key=='Enter'){const b=document.querySelector('.srok');b&&snapRename(b.dataset.k)}});
 $('#snb').onclick=snapNamed;$('#snn').addEventListener('keydown',e=>{if(e.key=='Enter')snapNamed()});
@@ -1113,5 +1113,5 @@ applyDef();render({});tab(LS.g('tab2','b'));
 
 /* 記住帳本月份（重新整理或還原備份後自動帶回） */
 $('#mon').addEventListener('input',()=>LS.s('lastmon',$('#mon').value));
-{const v=LS.g('lastmon','');if(v&&!$('#mon').value){$('#mon').value=v;$('#mon').dispatchEvent(new Event('change'));$('#mon').dispatchEvent(new Event('input'))}}
+{const v=LS.g('lastmon','');if(v&&!$('#mon').value){$('#mon').value=v;$('#mon').dispatchEvent(new Event('change'));$('#mon').dispatchEvent(new Event('input'));if(!txs.length&&LS.g('snap:'+v,null))loadSnap('snap:'+v,1)}}
 </script></main></body></html>
