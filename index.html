@@ -151,7 +151,7 @@ const DEFI=['公積金','0050','豐存美股','永豐卡費','富邦卡費','國
 let pdfs=[],txs=[],due={},printed={},unp=[],hist=LS.g('hist',[]),items=LS.g('items',null)||JSON.parse(JSON.stringify(DEFI)),ded=LS.g('ded',0),inflow=LS.g('inf',[0,0,0]),rules=[],RR=[0,0,0],ch={};
 const bankOf=n=>/卡費/.test(n)?n.slice(0,2):null;
 let sav=LS.g('sav',[]),debt=LS.g('debt',null)||defDebt(),INS=0,TOTS=0,FXR=LS.g('fx',33.0225),inv=ordInv(LS.g('inv',null)||defInv());
-const save=()=>{LS.s('items',items);LS.s('ded',ded);LS.s('cash',cash);LS.s('sit',sit);LS.s('inv',inv);LS.s('fx',FXR);LS.s('inf',inflow);LS.s('hist',hist);LS.s('sav',sav);LS.s('debt',debt);snapSave()};
+const save=()=>{try{drawCheck()}catch(e){};LS.s('items',items);LS.s('ded',ded);LS.s('cash',cash);LS.s('sit',sit);LS.s('inv',inv);LS.s('fx',FXR);LS.s('inf',inflow);LS.s('hist',hist);LS.s('sav',sav);LS.s('debt',debt);snapSave()};
 (function(){inv.forEach(x=>{if(x.r==null){const d=defInv().find(q=>q.n==x.n);x.r=d?d.r:0}});if(!inv.some(x=>x.t=='不動產')&&!LS.g('propAsked',0)){inv.push({n:'自住房屋',t:'不動產',c:'TWD',a:0});LS.s('propAsked',1)}if(!debt.t){const d=defDebt(),m=+debt.m||0;debt.t=m?[{a:m,r:0}]:d.t;if(!debt.s)debt.s=50}if(debt.lr==null)debt.lr=0;if(!debt.cl)debt.cl={b:'',p:0,n:0,bal:0};if(debt.cl.bal==null)debt.cl.bal=0;if(!debt.ml)debt.ml={f:'',d:1,n:0,g:0,gi:0,pa:0};debt.m=debt.t.reduce((s,x)=>s+(+x.a||0),0)})();
 const msg=s=>$('#st').textContent=s;
 function addM(m,k){let y=+m.slice(0,3),o=+m.slice(3,5)-1+k;y+=Math.floor(o/12);o=((o%12)+12)%12;return''+y+String(o+1).padStart(2,'0')}
@@ -879,7 +879,9 @@ function drawReview(){if(!$('#rv1'))return;const rs=master.records.slice(-6),sg=
 /* 月初清單與承接上月 */
 function nextMon(m){const k=mIdx(m)+1,y=Math.floor((k-1)/12),mo=k-y*12;return String(y).padStart(3,'0')+String(mo).padStart(2,'0')}
 function drawCheck(){if(!$('#mck'))return;const mon=($('#mon').value||'').trim(),ok=/^\d{5}$/.test(mon),rs=master.records,last=rs[rs.length-1],saved=ok&&rs.some(r=>r.m==mon),exported=last&&master.exp_t&&master.exp_t>=last.t;
- const L=[[ok,'帳本月份已填（'+(ok?mon:'尚未')+'）'],[txs.length>0,'已匯入本月信用卡帳單（Import 頁）'],[null,'更新各帳戶月底餘額、投資市值與匯率（Balance Sheet 頁）'],[saved,'已存入主檔（'+(ok?mon:'—')+'）'],[!!exported,'已匯出主檔並存到雲端']];
+ const bv=(arr)=>Object.fromEntries((arr||[]).map(x=>[x.n,+x.a||0])),cs=bv(sav),ci=bv(inv),ls=bv(last&&last.sav),li=bv(last&&last.inv),any=Object.values(cs).concat(Object.values(ci)).some(v=>v>0),
+  balOK=saved||(any&&(!last||Object.keys(cs).some(k=>cs[k]!==ls[k])||Object.keys(ci).some(k=>ci[k]!==li[k])||(+FXR||0)!==(+last.fx||0)));
+ const L=[[ok,'帳本月份已填（'+(ok?mon:'尚未')+'）'],[txs.length>0,'已匯入本月信用卡帳單（Import 頁）'],[balOK,'更新各帳戶月底餘額、投資市值與匯率（Balance Sheet 頁）'],[saved,'已存入主檔（'+(ok?mon:'—')+'）'],[!!exported,'已匯出主檔並存到雲端']];
  $('#mck').innerHTML=L.map(([f,t])=>`<div style="padding:3px 0">${f===null?'○':f?'<span class=ok>✔</span>':'○'}　${t}</div>`).join('')}
 function mCarry(){const rs=master.records,last=rs[rs.length-1];if(!last){mMsg('主檔還沒有記錄，無法承接。請先存入基準月。');return}
  const nm=nextMon(last.m);$('#mon').value=nm;
