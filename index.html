@@ -6,6 +6,7 @@
 :root{--bg:#f4f3ee;--fg:#1c1c1a;--mu:#6d6c65;--card:#fff;--bd:#e4e2d9;--ac:#0f6e56;--ac2:#e6f2ed;--wa:#b4531a;--r:14px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141413;--fg:#ecebe6;--mu:#a09e95;--card:#1f1f1d;--bd:#34332f;--ac:#4fc3a1;--ac2:#1d3a32;--wa:#f0955a}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#141413;--fg:#ecebe6;--mu:#a09e95;--card:#1f1f1d;--bd:#34332f;--ac:#4fc3a1;--ac2:#1d3a32;--wa:#f0955a}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.kp>div{background:var(--ac2);border-radius:10px;padding:10px 12px}.kp b{display:block;font-size:19px;margin:2px 0}.kp .sm{font-size:12px;color:var(--mu)}.kp .bd{background:color-mix(in srgb,var(--wa) 20%,var(--card))}details>summary{cursor:pointer;padding:4px 0}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
@@ -60,11 +61,23 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="g"><h2>月初清單</h2><div id="mck"></div><div class="row" style="margin-top:8px"><button id="mcar" class="gh2">開始新月份（承接上月餘額）</button><span class="mu">把主檔最後一筆的存款、投資、匯率帶入，月份自動加一；之後只要更新數字。</span></div></section>
 <section class="card" data-t="g"><h2>退休目標：金融資產（不含不動產）</h2>
 <div class="row"><label>目標金額 <input id="gtar" size="10" inputmode="numeric"></label><label>目標年月（選填）<input id="gd" size="6" placeholder="12501"></label><label>假設年化報酬 % <input id="gr" size="4" inputmode="decimal"></label><label>每月投入（空白＝自動）<input id="gc" size="8" inputmode="numeric"></label><label><input type="checkbox" id="gi"> 保單價值計入</label></div>
+<div id="gkp" class="kp"></div>
+<div id="gprog" style="margin:12px 0"></div>
+<div class="mu" style="margin:12px 0 4px"><b>短中長期里程碑</b>　預估＝照目前計畫走；路徑＝要在退休時達標，該時點至少要有的資產</div><div class="w"><table id="gms"></table></div>
+<details open style="margin-top:12px"><summary><b>① 基本資料與退休</b></summary>
+<div class="row" style="margin-top:8px"><label>出生年月<input class="pgi" data-s="1" data-k="bd" size="6" placeholder="例 73/9"></label><label>到職年月<input class="pgi" data-s="1" data-k="ej" size="6" placeholder="例 106/11"></label><label>年資幾年可領退休金<input class="pgi" data-k="ey" size="3" inputmode="numeric"></label><label>退休金估計（不計入目標）<input class="pgi" data-k="pn" size="9" inputmode="numeric"></label></div>
+<div class="mu" style="margin-top:4px">退休年月＝到職年月＋年資；年資滿後即退休並開始領退休金。年月可寫 73/9 或 7309。</div></details>
+<details style="margin-top:8px"><summary><b>② 薪資與定期定額</b></summary>
 <div class="row" style="margin-top:8px"><b>薪資</b><label>年薪（稅前）<input class="pgi" data-k="sal" size="9" inputmode="numeric"></label><label>實領比例 %<input class="pgi" data-k="net" size="3" inputmode="decimal"></label><label>年調薪 %<input class="pgi" data-k="rs" size="3" inputmode="decimal"></label><label>支出年增 %<input class="pgi" data-k="inf" size="3" inputmode="decimal"></label></div>
 <div class="row" style="margin-top:8px"><b>每月定期定額</b><label>VT（美元，薪資支應）<input class="pgi" data-k="vt" size="5" inputmode="decimal"></label><label>VTI（美元，薪資支應）<input class="pgi" data-k="vti" size="5" inputmode="decimal"></label><label>0050（台幣，薪資支應）<input class="pgi" data-k="tw" size="7" inputmode="numeric"></label></div>
 <div class="row" style="margin-top:8px"><b>美元帳戶</b><label>每月扣款買 VT（美元，另計）<input class="pgi" data-k="uo" size="5" inputmode="decimal"></label><label>扣款性質 <select class="pgi" data-k="uu"><option value="keep">轉入 VT（資產不變）</option><option value="spend">花費（資產減少）</option></select></label><span class="mu">扣到外幣存款的美元餘額用完為止</span></div>
-<div class="w" style="margin-top:10px"><table id="gplan"></table></div>
-<div id="gprog" style="margin:12px 0"></div><div class="w"><table id="gtab"></table></div><div class="mu" style="margin:12px 0 4px">達標所需時間（每月投入 × 年化報酬）</div><div class="w"><table id="gsens"></table></div><div style="max-width:620px;margin:12px auto 0"><canvas id="g1"></canvas></div></section>
+<div class="w" style="margin-top:10px"><table id="gplan"></table></div></details>
+<details style="margin-top:8px"><summary><b>③ 子女教養費</b></summary>
+<div class="row" style="margin-top:8px"><label>小孩出生年月<input class="pgi" data-s="1" data-k="kb" size="6" placeholder="例 112/6"></label><label>本人負擔 %<input class="pgi" data-k="sh" size="3" inputmode="decimal"></label></div>
+<div class="row" style="margin-top:8px"><b>每月多出的支出（全家，比現在多）</b><label>國小(6–11歲)<input class="pgi" data-k="k1" size="6" inputmode="numeric"></label><label>國中(12–14)<input class="pgi" data-k="k2" size="6" inputmode="numeric"></label><label>高中(15–17)<input class="pgi" data-k="k3" size="6" inputmode="numeric"></label><label>大學(18–21，學費＋生活)<input class="pgi" data-k="k4" size="6" inputmode="numeric"></label></div>
+<div class="mu" style="margin-top:4px">這些是「比現在多」的金額，現在的育兒支出已包含在每月投入裡。預設數字只是假設，請改成你的估計。</div></details>
+<details style="margin-top:8px"><summary><b>詳細推估與敏感度</b></summary><div class="w" style="margin-top:8px"><table id="gtab"></table></div><div class="mu" style="margin:12px 0 4px">達標所需時間（每月投入 × 年化報酬）</div><div class="w"><table id="gsens"></table></div></details>
+<div style="max-width:620px;margin:12px auto 0"><canvas id="g1"></canvas></div></section>
 <section class="card" data-t="g"><h2>月度記錄</h2><div class="w"><table id="mtab"></table></div></section>
 <section class="card" data-t="g"><h2>淨資產勾稽</h2><div class="w"><table id="mrc"></table></div></section>
 <section class="card" data-t="g"><h2>消費回顧（近 6 個月）</h2><div class="mu" style="margin-bottom:6px">紅字＝比上月多超過 2,000 且增加超過 20%，值得檢視。</div><div class="mu"><b>支出構成（損益表）</b></div><div class="w"><table id="rv1"></table></div><div class="mu" style="margin-top:12px"><b>信用卡消費類別</b></div><div class="w"><table id="rv2"></table></div><div style="max-width:620px;margin:12px auto 0"><canvas id="m4"></canvas></div></section>
@@ -117,7 +130,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-13（含投資計畫、薪資成長、隱私強化）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-14（含年齡、退休里程碑、子女教養費）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -825,24 +838,56 @@ $('#mtab').addEventListener('click',e=>{const t=e.target;if(!t.classList.contain
  master.records=master.records.filter(x=>x.m!=t.dataset.m);mSave();drawMaster();mMsg('已刪除 '+t.dataset.m+'。')});
 /* ===== 退休目標、月初清單、承接上月、消費回顧 ===== */
 master.goal=master.goal||{t:0,r:4,ins:1,c:'',d:''};
-const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep'},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
+const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep',bd:'',ej:'',ey:25,pn:0,kb:'',sh:50,k1:6000,k2:8000,k3:10000,k4:20000},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
 const finOf=cats=>(cats['台幣存款']||0)+(cats['外幣存款']||0)+(cats['投資']||0)+(GL().ins?(cats['保險']||0):0);
 /* 本月金融資產增加（不含市價波動）＝現金淨變動＋買入投資＋保費＋保單增值 */
 function flowNow(){const C=cfs(),k=c=>items.filter(x=>kindOf(x.n)==c).reduce((a,x)=>a+(+x.a||0),0);return C.net+k('投資')+k('保費')+C.P.nc}
 function monthsTo(F,c,r,T){if(F>=T)return 0;const i=r/1200;let f=F;for(let n=1;n<=600;n++){f=f*(1+i)+c;if(f>=T)return n}return null}
 function projYears(F,c,r,N){const i=r/1200,o=[Math.round(F)];let f=F;for(let y=1;y<=N;y++){for(let m=0;m<12;m++)f=f*(1+i)+c;o.push(Math.round(f))}return o}
+let PK0=null;
+function pk(v){const t=String(v||'').trim();if(!t)return null;let y,m;if(/\D/.test(t)){const p=t.split(/\D+/).filter(Boolean);y=+p[0];m=+p[1]}else if(t.length==4){y=+t.slice(0,2);m=+t.slice(2)}else if(t.length==5){y=+t.slice(0,3);m=+t.slice(3)}else return null;return(y>0&&m>=1&&m<=12)?y*12+m:null}
+function kidX(g,k){const kb=pk(g.kb);if(kb==null||k==null)return 0;const a=Math.floor((k-kb)/12),v=a>=18&&a<=21?g.k4:a>=15&&a<=17?g.k3:a>=12&&a<=14?g.k2:a>=6&&a<=11?g.k1:0;return(+v||0)*(+g.sh||0)/100}
 function cAtY(g,c0,y){const sm=(+g.sal||0)/12*((+g.net||100)/100);if(!(sm>0))return c0;return sm*Math.pow(1+(+g.rs||0)/100,y)-Math.max(sm-c0,0)*Math.pow(1+(+g.inf||0)/100,y)}
 function planSim(F,ext,g,r,c0,months,cap){const i=r/1200,fx=+FXR||0;let left=fx?ext/fx:0,f=F;const o=[f];for(let m=1;m<=months;m++){const y=Math.floor((m-1)/12);let u=0;if(+g.uo>0&&left>0){const d=Math.min(left,+g.uo);left-=d;u=d*fx}
- f=f*(1+i)+cAtY(g,c0,y)-(g.uu=='keep'?0:u);o.push(f);if(cap!=null&&f>=cap)break}return o}
+ f=f*(1+i)+cAtY(g,c0,y)-kidX(g,PK0==null?null:PK0+m)-(g.uu=='keep'?0:u);o.push(f);if(cap!=null&&f>=cap)break}return o}
 function mTo(F,ext,g,r,c0,T){if(F>=T)return 0;const o=planSim(F,ext,g,r,c0,600,T);return o[o.length-1]>=T?o.length-1:null}
 function projP(F,ext,g,r,c0,N){const o=planSim(F,ext,g,r,c0,N*12);return Array.from({length:N+1},(_,y)=>Math.round(o[y*12]))}
 function goalCalc(){const g=GL(),B=bs(),cat=k=>(B.cats.find(x=>x[0]==k)||[0,0])[1],parts={台幣存款:cat('台幣存款'),外幣存款:cat('外幣存款'),投資:cat('投資'),保險:cat('保險')},
  F=parts['台幣存款']+parts['外幣存款']+parts['投資']+(g.ins?parts['保險']:0),T=+g.t||0,r=+g.r||0,rs=master.records.filter(x=>x.flow!=null).slice(-3),
  auto=rs.length?Math.round(rs.reduce((a,x)=>a+x.flow,0)/rs.length):Math.round(flowNow()),manual=g.c!==''&&g.c!=null&&!isNaN(+g.c),c=manual?+g.c:auto,
  src=manual?'手動設定':rs.length?'主檔近 '+rs.length+' 個月平均':'本月帳本推算',mon=/^\d{5}$/.test($('#mon').value)?$('#mon').value:(master.records.length?master.records[master.records.length-1].m:null),
- n=mTo(F,parts['外幣存款'],g,r,c,T),k0=mon?mIdx(mon):null;let need=null,nd=null;
+ pk0=(PK0=mon?mIdx(mon):null),n=mTo(F,parts['外幣存款'],g,r,c,T),k0=mon?mIdx(mon):null;let need=null,nd=null;
  if(/^\d{5}$/.test(g.d||'')&&k0){nd=mIdx(g.d)-k0;if(nd>=1){const i=r/1200,gr=Math.pow(1+i,nd);need=i?(T-F*gr)*i/(gr-1):(T-F)/nd}}
  return{ext:parts['外幣存款'],g,F,T,r,c,auto,manual,src,parts,n,pct:T>0?Math.min(F/T,1):0,gap:T-F,mon,k0,need,nd,endYm:(n!=null&&n>0&&k0)?ymOf(k0+n):null,endAd:(n!=null&&n>0&&k0)?(()=>{const k=k0+n,y=Math.floor((k-1)/12);return '西元 '+(y+1911)+' 年 '+(k-y*12)+' 月'})():''}}
+function ymS(k){return ymOf(k)}
+function ageS(k,bi){if(bi==null)return '—';const d=k-bi,y=Math.floor(d/12),m=d%12;return y+' 歲'+(m?' '+m+' 月':'')}
+function needExtra(G,g,rm,r){const f=e=>{const o=planSim(G.F,G.ext,g,r,G.c+e,rm);return o[o.length-1]};let lo=-Math.max(G.c,0),hi=2e6;if(f(lo)>=G.T)return lo;if(f(hi)<G.T)return null;for(let i=0;i<40;i++){const mid=(lo+hi)/2;f(mid)>=G.T?hi=mid:lo=mid}return Math.ceil(hi)}
+function drawPlan(G,g){if(!$('#gkp'))return;const k0=G.k0,bi=pk(g.bd),ej=pk(g.ej),rk=ej!=null&&+g.ey>0?ej+Math.round(g.ey*12):null,kb=pk(g.kb),sg=n=>(n<0?'−':'')+fmt(Math.abs(n)),
+ rm=rk!=null&&k0!=null?rk-k0:null;
+ if(k0==null||!(G.T>0)){$('#gkp').innerHTML='<div style="grid-column:1/-1" class=mu>先在 Import 頁填「帳本月份」（或存入主檔），再填上方目標金額，這裡就會顯示預估幾歲達標與里程碑。</div>';$('#gms').innerHTML='';return}
+ const M=rm!=null&&rm>0?rm:240,o1=planSim(G.F,G.ext,g,G.r,G.c,M),ex=rm>0?needExtra(G,g,rm,G.r):null,oP=ex==null?null:planSim(G.F,G.ext,g,G.r,G.c+ex,M),
+  Fr=rm>0?o1[o1.length-1]:null,box=(t,v,n,bad)=>`<div class="${bad?'bd':''}"><span class=sm>${t}</span><b>${v}</b><span class=sm>${n||''}</span></div>`;let h='';
+ const hit=G.n==0?'已達成':G.n==null?'無法達成':(bi!=null?ageS(k0+G.n,bi):G.endYm);
+ let cmp='';if(rk!=null&&G.n>0){const d=k0+G.n-rk;cmp=d<=0?`比退休早 ${-d} 個月達標`:`比退休晚 ${d} 個月`}
+ h+=box('預估達標',hit,(G.n>0?G.endYm+'　':'')+cmp,rk!=null&&G.n!=0&&(G.n==null||k0+G.n>rk));
+ if(rk!=null)h+=box('預計退休',bi!=null?ageS(rk,bi):ymS(rk),ymS(rk)+(rm>0?`　還有 ${Math.floor(rm/12)} 年 ${rm%12} 個月`:'（已到）'));
+ if(Fr!=null)h+=box('退休時預估金融資產',fmt(Math.round(Fr)),`目標 ${fmt(G.T)}　${Fr>=G.T?'✔ 達標，多 '+fmt(Math.round(Fr-G.T)):'缺口 '+fmt(Math.round(G.T-Fr))}`,Fr<G.T);
+ if(ex!=null&&rm>0)h+=box('每月投入目標',fmt(Math.round(G.c+ex)),ex>0?`比目前多 ${fmt(ex)}`:ex<0?`目前已有餘裕，最低只需這麼多（可少 ${fmt(-ex)}）`:'剛好達標',ex>0);
+ else if(ex==null&&rm>0)h+=box('每月投入目標','無法達成','即使每月多存 200 萬也不夠，請調整目標或年報酬',1);
+ if(+g.pn>0)h+=box('退休金（不計入）',fmt(+g.pn),'退休後另有，不算在目標內');
+ $('#gkp').innerHTML=h;
+ const pts=[],add=(k,t,tag)=>{if(k>k0&&(rk==null||k<=rk))pts.push([k,t,tag])};
+ add(k0+12,'1 年後','短');add(k0+36,'3 年後','短');add(k0+60,'5 年後','中');add(k0+120,'10 年後','中');add(k0+180,'15 年後','長');
+ if(kb!=null)[[6,'小孩上小學'],[12,'小孩上國中'],[15,'小孩上高中'],[18,'小孩上大學'],[22,'小孩大學畢業']].forEach(([a,t])=>add(kb+a*12,t,'小'));
+ if(rk!=null)add(rk,'退休','長');
+ pts.sort((a,b)=>a[0]-b[0]);const seen=new Set(),rows=pts.filter(p=>!seen.has(p[0]+p[1])&&seen.add(p[0]+p[1]));
+ const lab=(k)=>{const d=k-k0;return d<=36?'短期':d<=120?'中期':'長期'};
+ $('#gms').innerHTML='<tr><th>階段</th><th>時間點</th><th>年月</th><th>你</th>'+(kb!=null?'<th>小孩</th>':'')+'<th class=n>預估資產</th><th class=n>路徑（需達到）</th><th>狀態</th></tr>'+
+  rows.map(([k,t])=>{const m=k-k0,idx=Math.min(m,o1.length-1),e=o1[idx],p=oP?oP[Math.min(m,oP.length-1)]:null,ok=p==null?null:e>=p-1;
+   return`<tr><td>${lab(k)}</td><td>${t}</td><td>${ymS(k)}</td><td>${bi!=null?Math.floor((k-bi)/12)+' 歲':'—'}</td>${kb!=null?`<td>${Math.floor((k-kb)/12)} 歲</td>`:''}<td class=n>${fmt(Math.round(e))}</td><td class=n>${p==null?'—':fmt(Math.round(p))}</td><td class="${ok==null?'':ok?'ok':'wa'}">${ok==null?'':ok?'✔ 領先':'落後 '+fmt(Math.round(p-e))}</td></tr>`}).join('')+
+  (rows.length?'':'<tr><td colspan=7 class=mu>填入到職年月與小孩出生年月後會有更多里程碑。</td></tr>');
+ const lastR=master.records.length?master.records[master.records.length-1]:null;
+ if(ex!=null&&lastR&&lastR.flow!=null)$('#gms').insertAdjacentHTML('beforeend',`<tr><td colspan=${kb!=null?8:7} class=mu>短期追蹤：上月（${lastR.m}）實際每月投入 ${sg(Math.round(lastR.flow))}，目標 ${fmt(Math.round(G.c+ex))}　${lastR.flow>=G.c+ex?'<span class=ok>✔ 達標</span>':'<span class=wa>落後 '+fmt(Math.round(G.c+ex-lastR.flow))+'</span>'}</td></tr>`)}
 function drawGoal(){if(!$('#gtab'))return;const g=GL(),G=goalCalc(),sg=n=>(n<0?'−':'')+fmt(Math.abs(n)),setv=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
  setv('#gtar',g.t);document.querySelectorAll('.pgi').forEach(e=>setv('#'+(e.id||(e.id='pg_'+e.dataset.k)),e.dataset.k=='uu'?g.uu:(g[e.dataset.k]||'')));setv('#gr',g.r);setv('#gc',g.c);setv('#gd',g.d);$('#gi').checked=!!g.ins;
  $('#gprog').innerHTML=`<div style="background:var(--bd);border-radius:9px;height:20px;overflow:hidden"><div style="width:${(G.pct*100).toFixed(1)}%;background:var(--ac);height:100%"></div></div><div style="margin-top:6px"><b>${fmt(G.F)}</b> / ${fmt(G.T)}　<span class=mu>達成 ${(G.pct*100).toFixed(1)}%｜還差 ${fmt(Math.max(G.gap,0))}</span></div>`;
@@ -859,12 +904,13 @@ function drawGoal(){if(!$('#gtab'))return;const g=GL(),G=goalCalc(),sg=n=>(n<0?'
   +['台幣存款','外幣存款','投資','保險'].map(k=>R('　'+k,fmt(G.parts[k]),k=='保險'&&!g.ins?'未計入':'')).join('')
   +R('目標金額',fmt(G.T),'')+R('每月投入',sg(Math.round(G.c)),G.src+(G.manual?'':'（金融資產每月增加，不含市價波動）'))+R('假設年化報酬',G.r+'%','')+R('預估達標',when,'每月底投入，月複利')
   +(G.need!=null?R('要在 '+esc(g.d)+' 達標，每月需投入',fmt(Math.max(Math.round(G.need),0)),G.need<=G.c?'目前進度領先':'比目前每月多 '+fmt(Math.round(G.need-G.c))):(/^\d{5}$/.test(g.d||'')?R('目標年月','已過或無法計算',''):''));
+ drawPlan(G,g);
  const rr=[Math.max(G.r-2,0),G.r,G.r+2].filter((v,i,a)=>a.indexOf(v)==i),cs=[G.c,G.c+10000,G.c+20000],yr=n=>n==null?'—':n==0?'已達成':(n/12).toFixed(1)+' 年';
  $('#gsens').innerHTML='<tr><th>每月投入 ＼ 年化報酬</th>'+rr.map(v=>`<th class=n>${v}%</th>`).join('')+'</tr>'+cs.map((c,i)=>`<tr><td>${sg(Math.round(c))}${i?'（+'+fmt(i*10000)+'）':'（目前）'}</td>${rr.map(v=>`<td class="n ${i==0&&v==G.r?'ok':''}">${yr(mTo(G.F,G.ext,g,v,c,G.T))}</td>`).join('')}</tr>`).join('');
  if(typeof Chart!='undefined'&&G.T>0){Chart.defaults.color=getComputedStyle(document.body).color;const N=Math.min(40,Math.max(5,Math.ceil((G.n||0)/12)+3)),L=Array.from({length:N+1},(_,i)=>i+' 年');
   chart('g1',{type:'line',data:{labels:L,datasets:[{label:'預估 '+G.r+'%',data:projP(G.F,G.ext,g,G.r,G.c,N),borderColor:PAL[0],backgroundColor:PAL[0],borderWidth:3,tension:.2},{label:'保守 '+rr[0]+'%',data:projP(G.F,G.ext,g,rr[0],G.c,N),borderColor:PAL[3],tension:.2},{label:'樂觀 '+(G.r+2)+'%',data:projP(G.F,G.ext,g,G.r+2,G.c,N),borderColor:PAL[2],tension:.2},{label:'目標',data:L.map(()=>G.T),borderColor:PAL[1],borderDash:[6,4],pointRadius:0}]},options:{responsive:true,plugins:{title:{display:true,text:'金融資產推估 vs 目標（不含不動產）'}}}})}}
 ['#gtar','#gr','#gc','#gd'].forEach(id=>$(id).addEventListener('input',()=>{const g=GL();g.t=num($('#gtar').value)||0;g.r=parseFloat($('#gr').value)||0;g.c=$('#gc').value.trim()===''?'':num($('#gc').value);g.d=$('#gd').value.trim();mSave();drawGoal()}));
-document.querySelectorAll('.pgi').forEach(e=>e.addEventListener('input',()=>{const g=GL(),k=e.dataset.k;g[k]=k=='uu'?e.value:(parseFloat(String(e.value).replace(/,/g,''))||0);mSave();drawGoal()}));
+document.querySelectorAll('.pgi').forEach(e=>e.addEventListener('input',()=>{const g=GL(),k=e.dataset.k;g[k]=(k=='uu'||e.dataset.s)?e.value.trim():(parseFloat(String(e.value).replace(/,/g,''))||0);mSave();drawGoal()}));
 $('#gi').addEventListener('change',()=>{GL().ins=$('#gi').checked?1:0;mSave();drawMaster()});
 /* 消費回顧：近 6 個月，與上月比較 */
 function drawReview(){if(!$('#rv1'))return;const rs=master.records.slice(-6),sg=n=>(n<0?'−':'+')+fmt(Math.abs(n));
