@@ -57,6 +57,8 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="g"><h2>Master 長期主檔 <span id="mcount" class="mu"></span></h2>
 <div class="mu" style="margin-bottom:8px;line-height:1.7">每月月初，把上月底的餘額與損益存成一筆記錄（先在 Import 頁填帳本月份、更新餘額、匯入帳單）；再「匯出主檔」存到雲端。下次開啟先「匯入主檔」，就能接著記。基準月只記餘額，從下一個月起才有勾稽。資料存在這個瀏覽器，請定期匯出備份。</div>
 <div class="row"><label>基準月（期初）<input id="mb" size="6" placeholder="例 11501"></label><button id="madd">存入主檔</button><button id="mex" class="gh2">匯出主檔（.json）</button><button id="mim" class="gh2">匯入主檔</button><button id="mxl" class="gh2">匯出 Excel</button><label>加密密碼（選填）<input id="mpw" type="password" size="12" autocomplete="off" placeholder="空白＝不加密"></label><input type="file" id="mfile" accept=".json,application/json" hidden></div>
+<div class="row" style="margin-top:8px"><button id="bkx">完整備份（全部資料）</button><button id="bkr" class="gh2">還原完整備份</button><input type="file" id="bkfile" accept=".json,application/json" hidden><span class="mu">換手機、換電腦時用：把這個瀏覽器的帳務、主檔、暫存、設定全部存成一個檔，到另一台「還原完整備份」。</span></div>
+<div id="bkc" class="mu" style="margin-top:6px"></div>
 <div id="mst" class="mu" style="margin-top:8px;line-height:1.6"></div></section>
 <section class="card" data-t="g"><h2>月初清單</h2><div id="mck"></div><div class="row" style="margin-top:8px"><button id="mcar" class="gh2">開始新月份（承接上月餘額）</button><span class="mu">把主檔最後一筆的存款、投資、匯率帶入，月份自動加一；之後只要更新數字。</span></div></section>
 <section class="card" data-t="g"><h2>退休目標：金融資產（不含不動產）</h2>
@@ -145,7 +147,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-23（含 Excel 退休計畫）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-24（含完整備份與還原、記住帳本月份）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -821,7 +823,22 @@ async function encPack(text,pw){const salt=crypto.getRandomValues(new Uint8Array
 async function encOpen(o,pw){if(!pw)throw new Error('這是加密檔，請先在「加密密碼」欄輸入密碼');try{const key=await encKey(pw,ub64(o.salt),'decrypt'),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},key,ub64(o.data));return JSON.parse(new TextDecoder().decode(pt))}catch(e){throw new Error('密碼錯誤或檔案損毀')}}
 async function mExport(){const rs=master.records,last=rs.length?rs[rs.length-1].m:'empty',data=JSON.stringify({app:'ledger-master',v:1,base:master.base,exported:new Date().toISOString(),records:rs,goal:master.goal},null,1),pw=$('#mpw').value,out=pw?await encPack(data,pw):data;
  await dlFile(new TextEncoder().encode(out),'ledger_master_'+last+(pw?'.enc':'')+'.json','application/json');master.exp_t=Date.now();mSave();drawCheck();mMsg('已匯出主檔（'+rs.length+' 筆）'+(pw?'，已用密碼加密（忘記密碼就無法開啟）':'')+'。請把檔案存到雲端。')}
-function mImport(file){const fr=new FileReader();fr.onload=async()=>{try{let d=JSON.parse(fr.result);if(d&&d.app=='ledger-enc')d=await encOpen(d,$('#mpw').value);if(!d||d.app!='ledger-master'||!Array.isArray(d.records))throw new Error('不是主檔格式');
+/* ===== 完整備份／還原：這個瀏覽器裡本網頁的所有資料 ===== */
+const BKK=['items','ded','cash','sit','inv','fx','inf','hist','sav','debt','master','acctsU','ck','pay','payG','propAsked','thr','rules','lastmon'],isBk=k=>BKK.includes(k)||/^snapf?:/.test(k);
+function bkCollect(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isBk(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+async function bkExport(){save();mSave();const data=bkCollect(),n=Object.keys(data).length,d=new Date(),p=x=>String(x).padStart(2,'0'),stamp=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes()),pw=$('#mpw').value;
+ let out=JSON.stringify({app:'ledger-backup',v:1,exported:d.toISOString(),data});if(pw)out=await encPack(out,pw);
+ await dlFile(new TextEncoder().encode(out),'ledger_backup_'+stamp+(pw?'.enc':'')+'.json','application/json');master.exp_t=Date.now();mSave();drawCheck();
+ mMsg('已匯出完整備份（'+n+' 筆資料'+(pw?'，已加密，忘記密碼就無法還原':'')+'）。請存到私人雲端，不要放上 GitHub。')}
+let BKP=null;
+function bkPrepare(d){if(!d||d.app!='ledger-backup'||!d.data||typeof d.data!='object')throw new Error('不是完整備份檔');const ks=Object.keys(d.data).filter(isBk);if(!ks.length)throw new Error('備份檔裡沒有可還原的資料');BKP=ks.reduce((o,k)=>(o[k]=d.data[k],o),{});
+ let mr=0,sn=0;try{mr=((JSON.parse(BKP.master||'{}').records)||[]).length}catch(e){}sn=ks.filter(k=>/^snapf?:/.test(k)).length;
+ $('#bkc').innerHTML=`備份檔（${esc(String(d.exported||'').slice(0,16).replace('T',' '))}）：${ks.length} 筆資料，主檔 ${mr} 個月、暫存 ${sn} 筆。<b class=wa>還原會取代這個瀏覽器目前的全部資料。</b> <button id="bkok">確定還原</button> <button id="bkno" class="gh2">取消</button>`}
+function bkApply(){if(!BKP)return;try{Object.keys(bkCollect()).forEach(k=>localStorage.removeItem(k));Object.entries(BKP).forEach(([k,v])=>localStorage.setItem(k,v))}catch(e){mMsg('還原失敗：'+e.message);return}BKP=null;$('#bkc').textContent='已還原，重新載入中…';setTimeout(()=>location.reload(),300)}
+async function bkImport(file){const fr=new FileReader();fr.onload=async()=>{try{let d=JSON.parse(fr.result);if(d&&d.app=='ledger-enc')d=await encOpen(d,$('#mpw').value);if(d&&d.app=='ledger-master'){$('#bkc').textContent='這是「主檔」檔案，只含月度記錄。請用上方「匯入主檔」，或改選完整備份檔。';return}bkPrepare(d)}catch(e){$('#bkc').textContent='還原失敗：'+e.message}};fr.readAsText(file)}
+$('#bkx').onclick=bkExport;$('#bkr').onclick=()=>$('#bkfile').click();$('#bkfile').onchange=e=>{const f=e.target.files[0];if(f)bkImport(f);e.target.value=''};
+$('#bkc').addEventListener('click',e=>{if(e.target.id=='bkok')bkApply();else if(e.target.id=='bkno'){BKP=null;$('#bkc').textContent=''}});
+function mImport(file){const fr=new FileReader();fr.onload=async()=>{try{let d=JSON.parse(fr.result);if(d&&d.app=='ledger-enc')d=await encOpen(d,$('#mpw').value);if(d&&d.app=='ledger-backup'){bkPrepare(d);return}if(!d||d.app!='ledger-master'||!Array.isArray(d.records))throw new Error('不是主檔格式');
   let add=0,upd=0,skip=0;const was0=!master.records.length;d.records.forEach(r=>{if(!r||!/^\d{5}$/.test(String(r.m))||typeof r.eq!='number'||!r.cats||!r.pl||!r.cf){skip++;return}
    const i=master.records.findIndex(x=>x.m==r.m);if(i<0){master.records.push(r);add++}else if((r.t||0)>(master.records[i].t||0)){master.records[i]=r;upd++}else skip++});
   if(!master.records.length||add&&master.records.length==add)master.base=d.base||master.base;if(was0&&d.goal&&typeof d.goal.t=='number')master.goal=d.goal;master.records.sort((a,b)=>a.m<b.m?-1:1);mSave();drawMaster();mMsg(`已匯入：新增 ${add}、更新 ${upd}、略過 ${skip}（較舊或格式不符）。`)}catch(e){mMsg('匯入失敗：'+e.message)}};fr.readAsText(file)}
@@ -1093,4 +1110,8 @@ $('#ap').onclick=run;$('#mon').addEventListener('change',()=>{updPol();drawMemo(
 $('#cp').onclick=()=>{const t=$('#ts');t.select();try{document.execCommand('copy')}catch(e){}};
 $('#ru').value=LS.g('rules',DEFR);rules=parseRules($('#ru').value);
 applyDef();render({});tab(LS.g('tab2','b'));
+
+/* 記住帳本月份（重新整理或還原備份後自動帶回） */
+$('#mon').addEventListener('input',()=>LS.s('lastmon',$('#mon').value));
+{const v=LS.g('lastmon','');if(v&&!$('#mon').value){$('#mon').value=v;$('#mon').dispatchEvent(new Event('change'));$('#mon').dispatchEvent(new Event('input'))}}
 </script></main></body></html>
