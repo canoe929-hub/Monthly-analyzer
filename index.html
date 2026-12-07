@@ -145,7 +145,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-22（含信賴區間分析）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-23（含 Excel 退休計畫）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -825,15 +825,48 @@ function mImport(file){const fr=new FileReader();fr.onload=async()=>{try{let d=J
   let add=0,upd=0,skip=0;const was0=!master.records.length;d.records.forEach(r=>{if(!r||!/^\d{5}$/.test(String(r.m))||typeof r.eq!='number'||!r.cats||!r.pl||!r.cf){skip++;return}
    const i=master.records.findIndex(x=>x.m==r.m);if(i<0){master.records.push(r);add++}else if((r.t||0)>(master.records[i].t||0)){master.records[i]=r;upd++}else skip++});
   if(!master.records.length||add&&master.records.length==add)master.base=d.base||master.base;if(was0&&d.goal&&typeof d.goal.t=='number')master.goal=d.goal;master.records.sort((a,b)=>a.m<b.m?-1:1);mSave();drawMaster();mMsg(`已匯入：新增 ${add}、更新 ${upd}、略過 ${skip}（較舊或格式不符）。`)}catch(e){mMsg('匯入失敗：'+e.message)}};fr.readAsText(file)}
-async function mXlsx(){const rs=master.records;if(!rs.length){mMsg('主檔還沒有記錄。');return}
+function t2a(sel){const t=$(sel);if(!t)return[];return[...t.rows].map(tr=>[...tr.cells].map(td=>{const x=(td.textContent||'').replace(/\s+/g,' ').trim(),n=x.replace(/[,，]/g,'').replace('−','-');return/^-?\d+(\.\d+)?$/.test(n)?+n:x}))}
+function xlPlan(){const g=GL();if(!(+g.t>0))return null;drawGoal();const P=[],SEC=[],HD=[],CL=i=>{let t='';i++;while(i>0){const m=(i-1)%26;t=String.fromCharCode(65+m)+t;i=Math.floor((i-1)/26)}return t};
+ const sec=t=>{P.push([]);SEC.push(P.length);P.push([t])},add=r=>P.push(r),tbl=(t,sel)=>{const a=t2a(sel);if(!a.length)return;sec(t);HD.push(P.length);a.forEach(r=>add(r))};
+ P.push(['退休計畫與目標追蹤（金融資產，不含不動產）']);SEC.push(0);
+ sec('目前設定');const kv=[['目標金額',g.t],['年化報酬率 %',g.r],['退休後報酬率 %',g.rr],['預期活到幾歲',g.le],['每月實領薪資',smBase(g)],['年終與獎金（全年實領）',g.bn],['每月支出',g.ex],['年調薪 %',g.rs],['支出年增 %',g.inf],['出生年月',g.bd],['到職年月',g.ej],['年資（年）',g.ey],['小孩出生年月',g.kb],['退休金估計（不計入目標）',g.pn]];kv.forEach(([a,b])=>{if(b!==''&&b!=null&&b!==0)add([a,typeof b=='number'?b:String(b)])});
+ sec('關鍵指標');[...$('#gkp').children].forEach(d=>{const sp=d.querySelectorAll('span'),b=d.querySelector('b');if(b)add([sp[0]?sp[0].textContent:'',b.textContent.replace(/[,，]/g,'')>''&&/^[\d,]+$/.test(b.textContent)?+b.textContent.replace(/,/g,''):b.textContent,sp[1]?sp[1].textContent:''])});
+ tbl('短中長期目標追蹤','#gst');tbl('每月收支表（逐年）','#gyr');tbl('短中長期里程碑','#gms');tbl('退休後每月可用生活費','#gret');tbl('信賴區間分析（模擬 800 種可能的未來）','#gci');tbl('年收入估算','#gin');
+ const ws=XLSX.utils.aoa_to_sheet(P),ad=(r,c)=>XLSX.utils.encode_cell({r,c}),W=Math.max(...P.map(r=>r.length));
+ const S1={font:{bold:true,sz:13,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F6E56'}}},H1={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'548235'}},alignment:{horizontal:'center',wrapText:true}};
+ SEC.forEach(i=>{const r=i==0?0:i+1;for(let c=0;c<Math.max(W,6);c++){const a=ad(r-(i==0?0:1),c);if(!ws[a])ws[a]={t:'s',v:''};ws[a].s=S1}});
+ HD.forEach(r=>{for(let c=0;c<W;c++){const x=ws[ad(r,c)];if(x)x.s=H1}});
+ for(let r=0;r<P.length;r++)for(let c=0;c<W;c++){const x=ws[ad(r,c)];if(x&&x.t=='n'&&!x.s)x.z='#,##0'}
+ ws['!ref']=XLSX.utils.encode_range?XLSX.utils.encode_range({s:{r:0,c:0},e:{r:P.length-1,c:Math.max(W,6)-1}}):ws['!ref'];ws['!cols']=Array.from({length:Math.max(W,6)},(_,i)=>({wch:i?15:30}));
+ /* 圖表資料 */
+ const D=[],DS="'圖表資料'!",put=(c0,heads,cols)=>{const n=Math.max(...cols.map(c=>c.length));for(let r=0;r<=n;r++)D[r]=D[r]||[];heads.forEach((h,j)=>{D[0][c0+j]=h;cols[j].forEach((v,i)=>{D[i+1][c0+j]=v})});return heads.map((h,j)=>({n:h,nref:`${DS}$${CL(c0+j)}$1`,ref:`${DS}$${CL(c0+j)}$2:$${CL(c0+j)}$${cols[j].length+1}`,v:cols[j]}))};
+ const charts=[];
+ if(PX.lbl&&PX.lbl.length>1){const hs=['年齡／年月','預估（目前計畫）'],cs=[PX.lbl,PX.est];if(PX.hasPath){hs.push('路徑（要達標需有）');cs.push(PX.path)}hs.push('目標');cs.push(PX.lbl.map(()=>PX.T));const r=put(0,hs,cs),C=['2E75B6','BF9000','C00000'];
+  charts.push({kind:'line',title:'金融資產進度：預估 vs 路徑 vs 目標',cats:PX.lbl,catRef:r[0].ref,series:r.slice(1).map((x,i)=>Object.assign(x,{c:C[i]}))})}
+ if(PX.ci&&PX.ci.lbl.length>1){const r=put(6,['年齡／年月','較差','中位數','較好','目標'],[PX.ci.lbl,PX.ci.lo,PX.ci.med,PX.ci.hi,PX.ci.lbl.map(()=>PX.ci.T)]),C=['C55A11','2E75B6','548235','C00000'];
+  charts.push({kind:'line',title:'信賴區間：退休資產可能範圍',cats:PX.ci.lbl,catRef:r[0].ref,series:r.slice(1).map((x,i)=>Object.assign(x,{c:C[i]}))})}
+ if(master.records.length){const rs=master.records,r=put(12,['月份','台幣存款','外幣存款','投資','保險'],[rs.map(x=>x.m),rs.map(x=>x.cats['台幣存款']||0),rs.map(x=>x.cats['外幣存款']||0),rs.map(x=>x.cats['投資']||0),rs.map(x=>x.cats['保險']||0)]);
+  charts.push({kind:'colstack',title:'金融資產組成趨勢（主檔）',cats:rs.map(x=>x.m),catRef:r[0].ref,series:r.slice(1)})}
+ {const a=t2a('#gyr'),h=a[0]||[],ix=n=>h.findIndex(x=>String(x).includes(n)),d=a.slice(1).filter(r=>/^\d+\/\d+/.test(String(r[0]))),i1=ix('每月可存'),i2=ix('現有定期定額'),i3=ix('可加碼');
+  if(d.length&&i1>=0){const hs=['年度底','每月可存'],cs=[d.map(r=>r[0]),d.map(r=>+r[i1]||0)];if(i2>=0){hs.push('現有定期定額');cs.push(d.map(r=>+r[i2]||0))}if(i3>=0){hs.push('可加碼');cs.push(d.map(r=>+r[i3]||0))}const r=put(18,hs,cs);
+   charts.push({kind:'col',title:'每月可存、現有定期定額與可加碼空間',cats:cs[0],catRef:r[0].ref,series:r.slice(1)})}}
+ {const a=t2a('#gret').slice(1).filter(r=>/^[①②③] /.test(String(r[0]))&&typeof r[1]=='number');if(a.length){const nm=x=>String(x[0]).replace(/，.*$/,'').replace(/（.*）/,'').slice(0,14),r=put(24,['領法','依預估資產','依目標金額'],[a.map(nm),a.map(x=>x[1]),a.map(x=>typeof x[2]=='number'?x[2]:0)]);
+  charts.push({kind:'col',title:'退休後每月可用生活費',cats:a.map(nm),catRef:r[0].ref,series:r.slice(1),lbl:1})}}
+ const wd=XLSX.utils.aoa_to_sheet(D.length?D.map(r=>Array.from(r,v=>v===undefined?'':v)):[['無資料']]),wc=XLSX.utils.aoa_to_sheet([['退休計畫圖表'],['圖表資料在「圖表資料」工作表；圖表可在 Excel 內點選、編輯。']]);
+ wc['!cols']=[{wch:30}];wd['!cols']=Array.from({length:30},(_,i)=>({wch:i%6==0?14:13}));
+ return{sheets:[['退休計畫',ws],['退休圖表',wc],['圖表資料',wd]],charts}}
+async function mXlsx(){const rs=master.records;if(!rs.length&&!(GL().t>0)){mMsg('主檔還沒有記錄。');return}
  const H={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F6E56'}},alignment:{horizontal:'center'}},st=(ws,row0)=>{const R=XLSX.utils.decode_range(ws['!ref']);for(let r=R.s.r;r<=R.e.r;r++)for(let c=R.s.c;c<=R.e.c;c++){const x=ws[XLSX.utils.encode_cell({r,c})];if(!x)continue;if(r==0)x.s=H;else if(x.t=='n')x.z='#,##0'}};
  const hd=['月份','淨資產','資產','負債','台幣存款','外幣存款','投資','保險','不動產','信貸餘額','收入','支出','損益（現金基礎）','非現金收益','損益（含非現金）','營業活動','投資活動','籌資活動','公積金往來','現金淨變動','公積金增減（我的份）','淨資產變動','預期變動','投資評價（推算）','外幣存款變動','不動產評價','其他差異','現金勾稽差額'],
   rows=rs.map((r,i)=>{const q=r.m>master.base?mRecon(r,rs[i-1]):null,ln=Object.entries(r.liab).find(([k])=>k=='信貸');return[r.m,r.eq,r.ta,r.tl,r.cats['台幣存款']||0,r.cats['外幣存款']||0,r.cats['投資']||0,r.cats['保險']||0,r.cats['不動產']||0,ln?ln[1]:0,r.pl.ti,r.pl.te,r.pl.net,r.pl.nc,r.pl.netAll,r.cf.op,r.cf.iv,r.cf.fin,r.cf.pool,r.cf.net,r.fundD].concat(q?[q.dEq,q.exp,q.gain,q.fxd,q.re,q.oth,q.cashX]:['','','','','','',''])});
  const w1=XLSX.utils.aoa_to_sheet([hd].concat(rows));st(w1);w1['!cols']=hd.map((h,i)=>({wch:i?13:9}));
  const dt=[['月份','項目','類別','幣別','原幣金額','年利率%','台幣']];rs.forEach(r=>{(r.sav||[]).forEach(x=>dt.push([r.m,x.n,'台幣存款','TWD',x.a,'',x.a]));(r.inv||[]).forEach(x=>dt.push([r.m,x.n,x.t,x.c,x.a,x.r||'',x.twd]))});
  const w2=XLSX.utils.aoa_to_sheet(dt);st(w2);w2['!cols']=[{wch:9},{wch:26},{wch:10},{wch:7},{wch:14},{wch:9},{wch:14}];
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'月度摘要');XLSX.utils.book_append_sheet(wb,w2,'餘額明細');
- await dlFile(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'ledger_master_'+rs[rs.length-1].m+'.xlsx');mMsg('已匯出 Excel（月度摘要、餘額明細）。')}
+ const wb=XLSX.utils.book_new();let PL=null;try{PL=xlPlan()}catch(e){console.warn(e)}
+ if(PL)PL.sheets.forEach(([n,w])=>XLSX.utils.book_append_sheet(wb,w,n));
+ if(rs.length){XLSX.utils.book_append_sheet(wb,w1,'月度摘要');XLSX.utils.book_append_sheet(wb,w2,'餘額明細')}
+ let buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});if(PL&&PL.charts.length){try{buf=await addCharts(buf,'退休圖表',PL.charts)}catch(e){console.warn(e);mMsg('圖表加入失敗，已匯出不含圖表的版本')}}
+ await dlFile(buf,'ledger_master_'+(rs.length?rs[rs.length-1].m:'plan')+'.xlsx');mMsg('已匯出 Excel（'+(PL?'退休計畫、退休圖表、圖表資料、':'')+(rs.length?'月度摘要、餘額明細':'')+'）。')}
 function drawMaster(){if(!$('#mtab'))return;const rs=master.records,sg=n=>(n>=0?'+':'−')+fmt(Math.abs(n));$('#mb').value=master.base;
  $('#mcount').textContent=rs.length?'（'+rs.length+' 筆：'+rs[0].m+(rs.length>1?' ～ '+rs[rs.length-1].m:'')+'）':'（尚無記錄）';
  $('#mtab').innerHTML='<tr><th>月份</th><th class=n>淨資產</th><th class=n>變動</th><th class=n>損益（含非現金）</th><th class=n>現金淨變動</th><th class=n>其他差異</th><th></th></tr>'+(rs.length?rs.slice().reverse().map(r=>{const i=rs.indexOf(r),isB=r.m<=master.base,q=isB?null:mRecon(r,rs[i-1]);
@@ -885,6 +918,7 @@ function ymS(k){return ymOf(k)}
 function ageS(k,bi){if(bi==null)return '—';const d=k-bi,y=Math.floor(d/12),m=d%12;return y+' 歲'+(m?' '+m+' 月':'')}
 function needExtra(G,g,rm,r,T){T=T==null?G.T:T;const f=e=>{const o=planSim(G.F,G.ext,g,r,G.c+e,rm);return o[o.length-1]};let lo=-Math.max(G.c,0),hi=2e6;if(f(lo)>=T)return lo;if(f(hi)<T)return null;for(let i=0;i<40;i++){const mid=(lo+hi)/2;f(mid)>=T?hi=mid:lo=mid}return Math.ceil(hi)}
 
+let PX={};
 let MCC=null;
 function mcRand(N,H,Y){if(MCC&&MCC.N==N&&MCC.H==H&&MCC.Y==Y)return MCC;let a=20261207;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
  nz=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())},fa=(n,f)=>{const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=f();return x};
@@ -912,6 +946,7 @@ function drawCI(G,g,rm,k0,bi,kb,rk){if(!$('#gci'))return;const H=rm>0?Math.min(r
   `<tr><td>達成目標的機率</td><td colspan=3 class="n ${pr>=tp?'ok':'wa'}"><b>${(pr*100).toFixed(0)}%</b>（${lab}資產 ≥ ${fmt(T)} 的模擬比例）</td><td class=mu>${pr>=tp?'已達到你設定的 '+Math.round(tp*100)+'% 把握':'低於你設定的 '+Math.round(tp*100)+'% 把握'}</td></tr>`+
   `<tr><td>要有 ${Math.round(tp*100)}% 把握</td><td colspan=3 class=n><b>${ex==null?'無法達成':'每月投入 '+fmt(Math.round(G.c+ex))}</b>${ex>0?`（比目前多 ${fmt(ex)}）`:ex==0?'（目前已足夠）':''}</td><td class=mu>讓 ${Math.round(tp*100)}% 的模擬情境在${lab}都達標</td></tr>`;
  const yq=q=>Array.from({length:S.Y},(_,j)=>{const col=[];for(let s=0;s<S.N;s++)col.push(S.yv[s*S.Y+j]);return{x:j,y:Math.round(qnt(col,q))}}).filter(p=>p.x*12<=H);
+ {const lb=p=>bi!=null?Math.floor((k0+p.x*12-bi)/12)+'歲':ymOf(Math.round(k0+p.x*12)),a=yq(lo);PX.ci={lbl:a.map(lb),lo:a.map(p=>p.y),med:yq(.5).map(p=>p.y),hi:yq(hi).map(p=>p.y),T}}
  if($('#g3')&&typeof Chart!='undefined'){const tk=v=>bi!=null?Math.floor((k0+v*12-bi)/12)+'歲':ymOf(Math.round(k0+v*12));Chart.defaults.color=getComputedStyle(document.body).color;
   chart('g3',{type:'line',data:{datasets:[{label:'較差 '+Math.round(lo*100)+'%',data:yq(lo),borderColor:PAL[3],borderWidth:1.5,pointRadius:0},{label:'較好 '+Math.round(hi*100)+'%',data:yq(hi),borderColor:PAL[2],borderWidth:1.5,pointRadius:0,fill:'-1',backgroundColor:'rgba(80,160,140,.15)'},{label:'中位數',data:yq(.5),borderColor:PAL[0],borderWidth:3,pointRadius:0},{label:'目標',data:[{x:0,y:T},{x:H/12,y:T}],borderColor:PAL[1],borderDash:[6,4],pointRadius:0,borderWidth:2}].concat(hasR?[{label:'退休',data:[{x:rm/12,y:0},{x:rm/12,y:T*1.05}],borderColor:'#888',borderDash:[2,3],pointRadius:0,borderWidth:1.5}]:[])},options:{responsive:true,parsing:false,scales:{x:{type:'linear',ticks:{callback:v=>tk(v)}},y:{beginAtZero:true,ticks:{callback:v=>v>=1e6?(v/1e6)+'M':v}}},plugins:{title:{display:true,text:'金融資產分布（'+pct+'% 區間）'},tooltip:{callbacks:{title:c=>tk(c[0].parsed.x)}}}}})}
  /* 年收入估算 */
@@ -974,6 +1009,7 @@ function drawPlan(G,g){if(!$('#gkp'))return;const k0=G.k0,bi=pk(g.bd),ej=pk(g.ej
    const c1=cAtY(g,G.c,y),endk=k0+b,e=o1[Math.min(b,o1.length-1)],smY=sm>0?sm*Math.pow(1+gr,y):null,bnY=(+g.bn||0)/12*Math.pow(1+gr,y),save=c1-kx;
    rowsY.push(`<tr><td>${ymOf(endk)}</td><td>${bi!=null?Math.floor((endk-bi)/12)+' 歲':'—'}</td><td>${kb!=null?Math.floor((endk-kb)/12)+' 歲':'—'}</td><td class=n>${smY!=null?fmt(Math.round(smY-bnY)):'—'}</td><td class=n>${bnY>0?'+'+fmt(Math.round(bnY)):'0'}</td><td class=n>${smY!=null?'−'+fmt(Math.round(smY-c1)):'—'}</td><td class=n>${kx>0?'−'+fmt(Math.round(kx)):'0'}</td><td class=n><b>${fmt(Math.round(save))}</b></td><td class=n>${dcaS>0?fmt(dcaS):'—'}</td><td class=n>${dcaS>0?`<span class="${save-dcaS>=0?'ok':'wa'}">${sg(Math.round(save-dcaS))}</span>`:'—'}</td><td class=n>${fmt(Math.round(e))}</td></tr>`)}
   $('#gyr').innerHTML='<tr><th>年度底</th><th>你</th><th>小孩</th><th class=n>① 實領月薪</th><th class=n>② 獎金折月</th><th class=n>③ 日常支出</th><th class=n>④ 子女教養</th><th class=n>每月可存<br>①＋②−③−④</th><th class=n>現有定期定額</th><th class=n>可加碼</th><th class=n>年底資產</th></tr>'+rowsY.join('')+'<tr><td colspan=11 class=mu>年終與獎金月份不固定，這裡把全年獎金平均分到每月（②）。實際入帳月份會跳高，所以追蹤請看「近 12 個月平均」，不要只看單月。每月可存＝你每月能累積到資產的錢（含現有定期定額）。「可加碼」＝每月可存 − 現有定期定額，是可以調高定期定額的空間（請先留一筆現金緩衝）。</td></tr>'}
+ PX={T:G.T,lbl:[],est:[],path:[],hasPath:!!oP};for(let y=0;y*12<=M;y++){const k=k0+y*12;PX.lbl.push(bi!=null?Math.floor((k-bi)/12)+'歲':ymOf(k));PX.est.push(Math.round(o1[Math.min(y*12,o1.length-1)]));PX.path.push(oP?Math.round(oP[Math.min(y*12,oP.length-1)]):null)}
  drawCI(G,g,rm,k0,bi,kb,rk);
  $('#gkp').innerHTML=h;
  const pts=[],add=(k,t,tag)=>{if(k>k0&&(rk==null||k<=rk))pts.push([k,t,tag])};
