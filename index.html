@@ -75,7 +75,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <div class="mu" style="margin:12px 0 4px"><b>短中長期里程碑</b>　預估＝照目前計畫走；路徑＝要在退休時達標，該時點至少要有的資產</div><div class="w"><table id="gms"></table></div>
 <details open style="margin-top:12px"><summary><b>① 基本資料與退休</b></summary>
 <div class="row" style="margin-top:8px"><label>出生年月<input class="pgi" data-s="1" data-k="bd" size="6" placeholder="例 73/9/29"></label><label>到職年月<input class="pgi" data-s="1" data-k="ej" size="6" placeholder="例 106/11"></label><label>年資幾年可領退休金<input class="pgi" data-k="ey" size="3" inputmode="numeric"></label><label>退休金估計（不計入目標）<input class="pgi" data-k="pn" size="9" inputmode="numeric"></label></div>
-<div class="row" style="margin-top:8px"><label>退休後報酬率 %<input class="pgi" data-k="rr" size="3" inputmode="decimal"></label><label>預期活到幾歲<input class="pgi" data-k="le" size="3" inputmode="numeric"></label></div>
+<div class="row" style="margin-top:8px"><label>退休後報酬率 %<input class="pgi" data-k="rr" size="3" inputmode="decimal"></label><label>預期活到幾歲<input class="pgi" data-k="le" size="3" inputmode="numeric"></label><label>保守情境：報酬少 %<input class="pgi" data-k="cs" size="3" inputmode="decimal"></label></div>
 <div class="mu" style="margin-top:4px">退休年月＝到職年月＋年資；年資滿後即退休並開始領退休金。年月可寫 73/9 或 7309。</div></details>
 <details style="margin-top:8px"><summary><b>② 薪資與定期定額</b></summary>
 <div class="row" style="margin-top:8px"><b>薪資</b><label>年薪（稅前）<input class="pgi" data-k="sal" size="9" inputmode="numeric"></label><label>實領比例 %<input class="pgi" data-k="net" size="3" inputmode="decimal"></label><label>年調薪 %<input class="pgi" data-k="rs" size="3" inputmode="decimal"></label><label>支出年增 %<input class="pgi" data-k="inf" size="3" inputmode="decimal"></label></div>
@@ -140,7 +140,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-17（含每年計畫明細）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-18（含保守情境）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -852,7 +852,7 @@ $('#mtab').addEventListener('click',e=>{const t=e.target;if(!t.classList.contain
  master.records=master.records.filter(x=>x.m!=t.dataset.m);mSave();drawMaster();mMsg('已刪除 '+t.dataset.m+'。')});
 /* ===== 退休目標、月初清單、承接上月、消費回顧 ===== */
 master.goal=master.goal||{t:0,r:4,ins:1,c:'',d:''};
-const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep',bd:'',ej:'',ey:25,pn:0,kb:'',sh:50,sd:'',sa:0,md:'',ma:0,rr:4,le:90,k1:6000,k2:8000,k3:10000,k4:20000},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
+const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep',bd:'',ej:'',ey:25,pn:0,kb:'',sh:50,sd:'',sa:0,md:'',ma:0,rr:4,le:90,cs:2,k1:6000,k2:8000,k3:10000,k4:20000},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
 const finOf=cats=>(cats['台幣存款']||0)+(cats['外幣存款']||0)+(cats['投資']||0)+(GL().ins?(cats['保險']||0):0);
 /* 本月金融資產增加（不含市價波動）＝現金淨變動＋買入投資＋保費＋保單增值 */
 function flowNow(){const C=cfs(),k=c=>items.filter(x=>kindOf(x.n)==c).reduce((a,x)=>a+(+x.a||0),0);return C.net+k('投資')+k('保費')+C.P.nc}
@@ -888,6 +888,8 @@ function drawPlan(G,g){if(!$('#gkp'))return;const k0=G.k0,bi=pk(g.bd),ej=pk(g.ej
  if(Fr!=null)h+=box('退休時預估金融資產',fmt(Math.round(Fr)),`目標 ${fmt(G.T)}　${Fr>=G.T?'✔ 達標，多 '+fmt(Math.round(Fr-G.T)):'缺口 '+fmt(Math.round(G.T-Fr))}`,Fr<G.T);
  if(ex!=null&&rm>0)h+=box('每月投入目標',fmt(Math.round(G.c+ex)),ex>0?`比目前多 ${fmt(ex)}`:ex<0?`目前已有餘裕，最低只需這麼多（可少 ${fmt(-ex)}）`:'剛好達標',ex>0);
  else if(ex==null&&rm>0)h+=box('每月投入目標','無法達成','即使每月多存 200 萬也不夠，請調整目標或年報酬',1);
+ if(rm>0){const r2=Math.max(G.r-(+g.cs||0),0),o2=planSim(G.F,G.ext,g,r2,G.c,rm),F2=o2[o2.length-1],x2=needExtra(G,g,rm,r2);
+  h+=box('保守情境（報酬 '+r2+'%）',x2==null?'無法達成':fmt(Math.round(G.c+x2)),`每月投入目標；退休時資產 ${fmt(Math.round(F2))}　${F2>=G.T?'✔ 仍達標':'缺口 '+fmt(Math.round(G.T-F2))}`,F2<G.T)}
  if(+g.pn>0)h+=box('退休金（不計入）',fmt(+g.pn),'退休後另有，不算在目標內');
 
  {const tg=[['短期',g.sd,+g.sa||0],['中期',g.md,+g.ma||0],['長期',rk!=null?ymOf(rk):(g.d||''),G.T]];
