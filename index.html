@@ -63,6 +63,12 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <div class="row"><label>目標金額 <input id="gtar" size="10" inputmode="numeric"></label><label>目標年月（選填）<input id="gd" size="6" placeholder="12501"></label><label>假設年化報酬 % <input id="gr" size="4" inputmode="decimal"></label><label>每月投入（空白＝自動）<input id="gc" size="8" inputmode="numeric"></label><label><input type="checkbox" id="gi"> 保單價值計入</label></div>
 <div id="gkp" class="kp"></div>
 <div id="gprog" style="margin:12px 0"></div>
+<div class="mu" style="margin:12px 0 4px"><b>短中長期目標追蹤</b></div><div class="w"><table id="gst"></table></div>
+<details open style="margin-top:12px"><summary><b>④ 短中長期目標金額</b></summary>
+<div class="row" style="margin-top:8px"><b>短期</b><label>目標年月<input class="pgi" data-s="1" data-k="sd" size="6" placeholder="例 118/12"></label><label>金額<input class="pgi" data-k="sa" size="9" inputmode="numeric"></label></div>
+<div class="row" style="margin-top:8px"><b>中期</b><label>目標年月<input class="pgi" data-s="1" data-k="md" size="6" placeholder="例 125/12"></label><label>金額<input class="pgi" data-k="ma" size="9" inputmode="numeric"></label></div>
+<div class="row" style="margin-top:8px"><b>長期</b><span class="mu">＝上方「目標金額」，年月＝退休年月（沒填退休就用「目標年月」）</span></div>
+<div class="row" style="margin-top:8px"><button id="gauto" class="gh2">依路徑自動建議短／中期目標</button><span class="mu">短期取 3 年後、中期取 10 年後，金額為達成長期目標所需的路徑資產（取到萬）</span></div></details>
 <div class="mu" style="margin:12px 0 4px"><b>短中長期里程碑</b>　預估＝照目前計畫走；路徑＝要在退休時達標，該時點至少要有的資產</div><div class="w"><table id="gms"></table></div>
 <details open style="margin-top:12px"><summary><b>① 基本資料與退休</b></summary>
 <div class="row" style="margin-top:8px"><label>出生年月<input class="pgi" data-s="1" data-k="bd" size="6" placeholder="例 73/9"></label><label>到職年月<input class="pgi" data-s="1" data-k="ej" size="6" placeholder="例 106/11"></label><label>年資幾年可領退休金<input class="pgi" data-k="ey" size="3" inputmode="numeric"></label><label>退休金估計（不計入目標）<input class="pgi" data-k="pn" size="9" inputmode="numeric"></label></div>
@@ -91,7 +97,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <div id="st" class="mu" style="margin-top:8px"></div><div id="fl"></div></section>
 <div id="out">
 <section class="card" data-t="a"><h2>各銀行本期帳單</h2><div class="w"><table id="bt"></table></div></section>
-<section class="card" data-t="b" style="padding:10px 16px"><details style="margin:0"><summary><b>暫存紀錄</b>（可自訂檔名）<span id="snapn" class="mu"></span></summary><div class="row" style="margin-top:8px"><input id="snn" placeholder="自訂檔名，例如 11501-定稿" size="26" maxlength="40"><button id="snb">另存新檔</button></div><div id="snaps" style="margin-top:8px"></div><div class="mu" style="margin-top:6px">資料會以帳本月份自動暫存在這個瀏覽器（標示「自動」）；也可以輸入檔名按「另存新檔」建立自己的存檔（標示「自訂」，同名會覆蓋）。可載入或刪除。「清空所有資料」不會刪除暫存紀錄。</div></details></section>
+<section class="card" data-t="b" style="padding:10px 16px"><details style="margin:0"><summary><b>暫存紀錄</b>（可自訂檔名）<span id="snapn" class="mu"></span></summary><div class="row" style="margin-top:8px"><input id="snn" placeholder="自訂檔名，例如 11501-定稿" size="26" maxlength="40"><button id="snb">另存新檔</button></div><div id="snaps" style="margin-top:8px"></div><div class="mu" style="margin-top:6px">資料會以帳本月份自動暫存在這個瀏覽器（標示「自動」）；也可以輸入檔名按「另存新檔」建立自己的存檔（標示「自訂」，同名會覆蓋）。可載入、改名或刪除（自動暫存改名後會變成自訂存檔）。「清空所有資料」不會刪除暫存紀錄。</div></details></section>
 <section class="card" data-t="b"><div class="g2"><div><h2>本月重點</h2><div id="dg1"></div></div><div><h2>資產負債重點</h2><div id="dg2"></div></div></div></section>
 <section class="card" data-t="b"><h2>繳款清單（轉入扣繳帳戶）</h2><div id="cks" class="mu" style="margin-bottom:6px"></div><div class="w"><table id="ckt"></table></div><div class="mu" style="margin-top:6px">扣繳帳戶取自帳單，可自行修改；勾選＝已轉入。同一個扣繳帳戶的卡費會合併成一筆轉入金額。</div></section>
 <section class="card" data-t="b"><h2>月帳本（可直接修改；勾選＝由公積金付款）</h2>
@@ -130,7 +136,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-14（含年齡、退休里程碑、子女教養費）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261207-15（含短中長期目標、暫存改名）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -397,16 +403,20 @@ function snapData(){const m=cm();return{t:Date.now(),mon:$('#mon').value||'',ite
 function snapSave(){const m=($('#mon').value||'').trim();if(!/^\d{5}$/.test(m)||snapLock)return;LS.s('snap:'+m,snapData());drawSnaps()}
 function snapNamed(){const n=($('#snn').value||'').trim().slice(0,40),b=$('#snb');if(!n){b.textContent='請先輸入檔名';setTimeout(()=>b.textContent='另存新檔',1800);return}
  LS.s('snapf:'+n,snapData());drawSnaps();b.textContent='已儲存 ✓';setTimeout(()=>b.textContent='另存新檔',1500)}
+let SNR=null;
+function snapRename(k){const n=($('#snr').value||'').trim().slice(0,40),nk='snapf:'+n,m=$('#snrm');if(!n){m.textContent='請輸入名稱';return}if(nk==k){SNR=null;drawSnaps();return}if(LS.g(nk,null)){m.textContent='名稱已存在，請換一個';return}const d=LS.g(k,null);if(!d){SNR=null;drawSnaps();return}LS.s(nk,d);try{localStorage.removeItem(k)}catch(e){}SNR=null;drawSnaps()}
 function drawSnaps(){if(!$('#snaps'))return;let ks=[];try{ks=Object.keys(localStorage).filter(k=>/^snapf?:/.test(k))}catch(e){}
  const R=ks.map(k=>({k,d:LS.g(k,null)})).filter(x=>x.d);
  R.sort((a,b)=>{const na=a.k[4]=='f',nb=b.k[4]=='f';return na!=nb?(na?-1:1):na?b.d.t-a.d.t:(a.k<b.k?1:-1)});
  $('#snapn').textContent=R.length?'　'+R.length+' 筆':'　（尚無）';
  $('#snaps').innerHTML=R.map(({k,d})=>{const named=k[4]=='f',nm=k.replace(/^snapf?:/,''),cn=(d.items||[]).filter(x=>/卡費/.test(x.n)).reduce((s,x)=>s+(+x.a||0),0);
-  return`<div class=row style="padding:5px 0;border-bottom:1px solid var(--bd)"><b style="min-width:54px">${esc(nm)}</b><span class=mu style="flex:1">${named?'自訂':'自動'}　${new Date(d.t).toLocaleString('zh-TW',{hour12:false})}　卡費合計 ${fmt(cn)}${!named&&cm()==nm?'　（目前）':''}</span><button class="gh2 sl" data-k="${esc(k)}">載入</button><button class="gh2 sdl2" data-k="${esc(k)}">刪除</button></div>`}).join('')||'<div class=mu>尚無暫存。填入帳本月份並匯入 PDF 後會自動暫存，也可以自訂檔名另存。</div>'}
+  if(SNR===k)return`<div class=row style="padding:5px 0;border-bottom:1px solid var(--bd)"><input id="snr" value="${esc(nm)}" size="22" maxlength="40"><button class="gh2 srok" data-k="${esc(k)}">確定</button><button class="gh2 srx" data-k="${esc(k)}">取消</button><span class=mu id="snrm"></span></div>`;
+  return`<div class=row style="padding:5px 0;border-bottom:1px solid var(--bd)"><b style="min-width:54px">${esc(nm)}</b><span class=mu style="flex:1">${named?'自訂':'自動'}　${new Date(d.t).toLocaleString('zh-TW',{hour12:false})}　卡費合計 ${fmt(cn)}${!named&&cm()==nm?'　（目前）':''}</span><button class="gh2 sl" data-k="${esc(k)}">載入</button><button class="gh2 srn" data-k="${esc(k)}">改名</button><button class="gh2 sdl2" data-k="${esc(k)}">刪除</button></div>`}).join('')||'<div class=mu>尚無暫存。填入帳本月份並匯入 PDF 後會自動暫存，也可以自訂檔名另存。</div>'}
 function loadSnap(k){const d=LS.g(k,null);if(!d)return;snapLock=1;const m=d.mon!=null?d.mon:k.replace(/^snapf?:/,'');
  items=d.items;ded=d.ded||0;cash=d.cash||0;if(d.sit!=null)sit=d.sit;inflow=d.inflow||[0,0,0];if(d.sav)sav=d.sav;if(d.inv)inv=ordInv(d.inv);if(d.fx)FXR=d.fx;if(d.debt)debt=d.debt;txs=(d.txs||[]).map(t=>Object.assign({},t,{snap:1}));due=d.due||{};pay=d.pay||{};payG=Object.assign({},payG,d.payG||{});acctsU=Object.assign({},d.acctsU||{});accts=Object.assign({},DEFACCT,acctsU);Object.assign(CK,d.ck||{});pdfs=[];failed=[];$('#mon').value=m;
  const tot={};txs.forEach(t=>tot[t.b]=(tot[t.b]||0)+t.amt);renderFailed();render(tot);snapLock=0;tab('b');msg('已載入暫存 '+k.replace(/^snapf?:/,''))}
-$('#snaps').addEventListener('click',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;if(t.classList.contains('sl'))loadSnap(k);else if(t.classList.contains('sdl2')){try{localStorage.removeItem(k)}catch(x){}drawSnaps()}});
+$('#snaps').addEventListener('click',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;if(t.classList.contains('sl'))loadSnap(k);else if(t.classList.contains('srn')){SNR=k;drawSnaps();const i=$('#snr');if(i){i.focus();i.select()}}else if(t.classList.contains('srok'))snapRename(k);else if(t.classList.contains('srx')){SNR=null;drawSnaps()}else if(t.classList.contains('sdl2')){try{localStorage.removeItem(k)}catch(x){}drawSnaps()}});
+$('#snaps').addEventListener('keydown',e=>{if(e.target.id=='snr'&&e.key=='Enter'){const b=document.querySelector('.srok');b&&snapRename(b.dataset.k)}});
 $('#snb').onclick=snapNamed;$('#snn').addEventListener('keydown',e=>{if(e.key=='Enter')snapNamed()});
 /* ---- 損益表／資產負債表 ---- */
 function pnl(){const S=sums(),cn=items.filter(x=>bankOf(x.n)).reduce((s,x)=>s+(+x.a||0),0);
@@ -838,7 +848,7 @@ $('#mtab').addEventListener('click',e=>{const t=e.target;if(!t.classList.contain
  master.records=master.records.filter(x=>x.m!=t.dataset.m);mSave();drawMaster();mMsg('已刪除 '+t.dataset.m+'。')});
 /* ===== 退休目標、月初清單、承接上月、消費回顧 ===== */
 master.goal=master.goal||{t:0,r:4,ins:1,c:'',d:''};
-const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep',bd:'',ej:'',ey:25,pn:0,kb:'',sh:50,k1:6000,k2:8000,k3:10000,k4:20000},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
+const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep',bd:'',ej:'',ey:25,pn:0,kb:'',sh:50,sd:'',sa:0,md:'',ma:0,k1:6000,k2:8000,k3:10000,k4:20000},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
 const finOf=cats=>(cats['台幣存款']||0)+(cats['外幣存款']||0)+(cats['投資']||0)+(GL().ins?(cats['保險']||0):0);
 /* 本月金融資產增加（不含市價波動）＝現金淨變動＋買入投資＋保費＋保單增值 */
 function flowNow(){const C=cfs(),k=c=>items.filter(x=>kindOf(x.n)==c).reduce((a,x)=>a+(+x.a||0),0);return C.net+k('投資')+k('保費')+C.P.nc}
@@ -861,10 +871,10 @@ function goalCalc(){const g=GL(),B=bs(),cat=k=>(B.cats.find(x=>x[0]==k)||[0,0])[
  return{ext:parts['外幣存款'],g,F,T,r,c,auto,manual,src,parts,n,pct:T>0?Math.min(F/T,1):0,gap:T-F,mon,k0,need,nd,endYm:(n!=null&&n>0&&k0)?ymOf(k0+n):null,endAd:(n!=null&&n>0&&k0)?(()=>{const k=k0+n,y=Math.floor((k-1)/12);return '西元 '+(y+1911)+' 年 '+(k-y*12)+' 月'})():''}}
 function ymS(k){return ymOf(k)}
 function ageS(k,bi){if(bi==null)return '—';const d=k-bi,y=Math.floor(d/12),m=d%12;return y+' 歲'+(m?' '+m+' 月':'')}
-function needExtra(G,g,rm,r){const f=e=>{const o=planSim(G.F,G.ext,g,r,G.c+e,rm);return o[o.length-1]};let lo=-Math.max(G.c,0),hi=2e6;if(f(lo)>=G.T)return lo;if(f(hi)<G.T)return null;for(let i=0;i<40;i++){const mid=(lo+hi)/2;f(mid)>=G.T?hi=mid:lo=mid}return Math.ceil(hi)}
+function needExtra(G,g,rm,r,T){T=T==null?G.T:T;const f=e=>{const o=planSim(G.F,G.ext,g,r,G.c+e,rm);return o[o.length-1]};let lo=-Math.max(G.c,0),hi=2e6;if(f(lo)>=T)return lo;if(f(hi)<T)return null;for(let i=0;i<40;i++){const mid=(lo+hi)/2;f(mid)>=T?hi=mid:lo=mid}return Math.ceil(hi)}
 function drawPlan(G,g){if(!$('#gkp'))return;const k0=G.k0,bi=pk(g.bd),ej=pk(g.ej),rk=ej!=null&&+g.ey>0?ej+Math.round(g.ey*12):null,kb=pk(g.kb),sg=n=>(n<0?'−':'')+fmt(Math.abs(n)),
  rm=rk!=null&&k0!=null?rk-k0:null;
- if(k0==null||!(G.T>0)){$('#gkp').innerHTML='<div style="grid-column:1/-1" class=mu>先在 Import 頁填「帳本月份」（或存入主檔），再填上方目標金額，這裡就會顯示預估幾歲達標與里程碑。</div>';$('#gms').innerHTML='';return}
+ if(k0==null||!(G.T>0)){$('#gkp').innerHTML='<div style="grid-column:1/-1" class=mu>先在 Import 頁填「帳本月份」（或存入主檔），再填上方目標金額，這裡就會顯示預估幾歲達標與里程碑。</div>';$('#gms').innerHTML='';$('#gst').innerHTML='';return}
  const M=rm!=null&&rm>0?rm:240,o1=planSim(G.F,G.ext,g,G.r,G.c,M),ex=rm>0?needExtra(G,g,rm,G.r):null,oP=ex==null?null:planSim(G.F,G.ext,g,G.r,G.c+ex,M),
   Fr=rm>0?o1[o1.length-1]:null,box=(t,v,n,bad)=>`<div class="${bad?'bd':''}"><span class=sm>${t}</span><b>${v}</b><span class=sm>${n||''}</span></div>`;let h='';
  const hit=G.n==0?'已達成':G.n==null?'無法達成':(bi!=null?ageS(k0+G.n,bi):G.endYm);
@@ -875,6 +885,13 @@ function drawPlan(G,g){if(!$('#gkp'))return;const k0=G.k0,bi=pk(g.bd),ej=pk(g.ej
  if(ex!=null&&rm>0)h+=box('每月投入目標',fmt(Math.round(G.c+ex)),ex>0?`比目前多 ${fmt(ex)}`:ex<0?`目前已有餘裕，最低只需這麼多（可少 ${fmt(-ex)}）`:'剛好達標',ex>0);
  else if(ex==null&&rm>0)h+=box('每月投入目標','無法達成','即使每月多存 200 萬也不夠，請調整目標或年報酬',1);
  if(+g.pn>0)h+=box('退休金（不計入）',fmt(+g.pn),'退休後另有，不算在目標內');
+
+ {const tg=[['短期',g.sd,+g.sa||0],['中期',g.md,+g.ma||0],['長期',rk!=null?ymOf(rk):(g.d||''),G.T]];
+  const rowsT=tg.map(([nm,d,T])=>{const k=rk!=null&&nm=='長期'?rk:pk(d);if(k==null||!(T>0))return`<tr><td>${nm}</td><td colspan=6 class=mu>${nm=='長期'?'請填目標金額與退休（或目標年月）':'尚未設定，可在下方「④」填入或按自動建議'}</td></tr>`;
+   const m=k-k0;if(m<=0)return`<tr><td>${nm}</td><td>${ymOf(k)}</td><td colspan=5 class=mu>日期已過</td></tr>`;
+   const o=planSim(G.F,G.ext,g,G.r,G.c,m),e=o[o.length-1],x=needExtra(G,g,m,G.r,T),ok=e>=T;
+   return`<tr><td><b>${nm}</b></td><td>${ymOf(k)}${bi!=null?'（'+Math.floor((k-bi)/12)+' 歲）':''}</td><td class=n>${fmt(T)}</td><td class=n>${fmt(Math.round(e))}</td><td class="${ok?'ok':'wa'}">${ok?'✔ 預估達標':'缺口 '+fmt(Math.round(T-e))}</td><td class=n>${x==null?'—':fmt(Math.round(G.c+x))}</td><td class=mu>${x==null?'無法達成':x>0?'比目前多 '+fmt(x):'目前已足夠'}</td></tr>`}).join('');
+  $('#gst').innerHTML='<tr><th>階段</th><th>目標年月</th><th class=n>目標金額</th><th class=n>預估資產</th><th>狀態</th><th class=n>每月需投入</th><th>與目前比</th></tr>'+rowsT}
  $('#gkp').innerHTML=h;
  const pts=[],add=(k,t,tag)=>{if(k>k0&&(rk==null||k<=rk))pts.push([k,t,tag])};
  add(k0+12,'1 年後','短');add(k0+36,'3 年後','短');add(k0+60,'5 年後','中');add(k0+120,'10 年後','中');add(k0+180,'15 年後','長');
@@ -911,6 +928,7 @@ function drawGoal(){if(!$('#gtab'))return;const g=GL(),G=goalCalc(),sg=n=>(n<0?'
   chart('g1',{type:'line',data:{labels:L,datasets:[{label:'預估 '+G.r+'%',data:projP(G.F,G.ext,g,G.r,G.c,N),borderColor:PAL[0],backgroundColor:PAL[0],borderWidth:3,tension:.2},{label:'保守 '+rr[0]+'%',data:projP(G.F,G.ext,g,rr[0],G.c,N),borderColor:PAL[3],tension:.2},{label:'樂觀 '+(G.r+2)+'%',data:projP(G.F,G.ext,g,G.r+2,G.c,N),borderColor:PAL[2],tension:.2},{label:'目標',data:L.map(()=>G.T),borderColor:PAL[1],borderDash:[6,4],pointRadius:0}]},options:{responsive:true,plugins:{title:{display:true,text:'金融資產推估 vs 目標（不含不動產）'}}}})}}
 ['#gtar','#gr','#gc','#gd'].forEach(id=>$(id).addEventListener('input',()=>{const g=GL();g.t=num($('#gtar').value)||0;g.r=parseFloat($('#gr').value)||0;g.c=$('#gc').value.trim()===''?'':num($('#gc').value);g.d=$('#gd').value.trim();mSave();drawGoal()}));
 document.querySelectorAll('.pgi').forEach(e=>e.addEventListener('input',()=>{const g=GL(),k=e.dataset.k;g[k]=(k=='uu'||e.dataset.s)?e.value.trim():(parseFloat(String(e.value).replace(/,/g,''))||0);mSave();drawGoal()}));
+$('#gauto').onclick=()=>{const G=goalCalc(),g=GL(),k0=G.k0,e0=pk(g.ej),rk=e0!=null&&+g.ey>0?e0+Math.round(g.ey*12):null;if(k0==null||!(G.T>0))return;const rm=rk!=null?rk-k0:240,ex=rm>0?needExtra(G,g,rm,G.r):null,o=planSim(G.F,G.ext,g,G.r,G.c+(ex==null?0:ex),Math.max(rm,120)),at=m=>Math.floor(o[Math.min(m,o.length-1)]/10000)*10000;g.sd=ymOf(k0+36);g.sa=at(36);g.md=ymOf(k0+120);g.ma=at(120);mSave();drawGoal()};
 $('#gi').addEventListener('change',()=>{GL().ins=$('#gi').checked?1:0;mSave();drawMaster()});
 /* 消費回顧：近 6 個月，與上月比較 */
 function drawReview(){if(!$('#rv1'))return;const rs=master.records.slice(-6),sg=n=>(n<0?'−':'+')+fmt(Math.abs(n));
