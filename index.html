@@ -117,7 +117,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="b"><h2>繳款清單（轉入扣繳帳戶）</h2><div id="cks" class="mu" style="margin-bottom:6px"></div><div class="w"><table id="ckt"></table></div><div class="mu" style="margin-top:6px">扣繳帳戶取自帳單，可自行修改；勾選＝已轉入。同一個扣繳帳戶的卡費會合併成一筆轉入金額。</div></section>
 <section class="card" data-t="b"><h2>月帳本（可直接修改；勾選＝由公積金付款）</h2>
 <div class="w"><table id="mt"></table></div>
-<div class="row" style="margin-top:10px"><label>公積金收入（自動）<b id="gin" class="ok">0</b></label><label>公積金手動加減<input id="ded" size="7" inputmode="numeric"></label>
+<div class="row" style="margin-top:10px"><label>公積金收入（自動）<b id="gdin" class="ok">0</b></label><label>公積金手動加減<input id="ded" size="7" inputmode="numeric"></label>
 <label>S/L <input id="sl" size="7" inputmode="numeric"></label><label>O/T <input id="ot" size="7" inputmode="numeric"></label><label>I/T <input id="it2" size="7" inputmode="numeric"></label></div>
 <div class="row" style="margin-top:8px"><label><span id="cashLb">扣款帳戶 領現（上月提款合計）</span><input id="cash" size="7" inputmode="numeric"></label><label><span id="xferLb">扣款帳戶 轉帳（上月轉出合計）</span><input id="xfer" size="7" inputmode="numeric"></label><label>太太直接付的共同支出（保母費，每月）<input id="sit" size="7" inputmode="numeric"></label></div>
 <div class="mu" style="margin-top:4px">「帳戶支出」＝平常扣款帳戶上個月「領現」和「轉帳」兩類（月初看帳戶明細各自加總）。<b>不要重複計入</b>上方帳本已有的項目：信用卡繳款、轉入公積金、0050／豐存定期定額、貸款、保費。</div>
@@ -152,7 +152,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261209-31（含完整備份與還原、記住帳本月份）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261209-32（含完整備份與還原、記住帳本月份）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -295,7 +295,7 @@ $('#mt').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(t.clas
 ['#ded','#sl','#ot','#it2','#cash','#xfer','#sit'].forEach(s=>$(s).addEventListener('input',e=>{if(e.target.id=='cash'||e.target.id=='xfer'){cashM=cm();LS.s('cashm',cashM)}ded=+$('#ded').value||0;cash=+$('#cash').value||0;xfer=+$('#xfer').value||0;sit=+$('#sit').value||0;inflow=['#sl','#ot','#it2'].map(x=>+$(x).value||0);save();calc()}));
 function calc(){
  const g=p=>items.filter(x=>x.n.startsWith(p)).reduce((s,x)=>s+(+x.a||0),0);
- const mort=g('房貸'),tot=items.reduce((s,x)=>s+(+x.a||0),0)-mort,fromG=payTotal(),dedAll=ded+fromG,net=tot-dedAll,inv=g('0050')+g('豐存'),rep=g('信貸')+mort;TOTS=tot;$('#gin').textContent=fmt(dedAll);$('#dsum').textContent=`公積金收入 ${fmt(dedAll)}（勾選為公積金付款 ${fmt(fromG)}＋手動 ${fmt(ded)}）＝ NET 扣除額`;
+ const mort=g('房貸'),tot=items.reduce((s,x)=>s+(+x.a||0),0)-mort,fromG=payTotal(),dedAll=ded+fromG,net=tot-dedAll,inv=g('0050')+g('豐存'),rep=g('信貸')+mort;TOTS=tot;$('#gdin').textContent=fmt(dedAll);$('#dsum').textContent=`公積金收入 ${fmt(dedAll)}（勾選為公積金付款 ${fmt(fromG)}＋手動 ${fmt(ded)}）＝ NET 扣除額`;
  const R=d=>d>0?[1-(inv+rep)/d,inv/d,rep/d]:[0,0,0],p=x=>(x*100).toFixed(1)+'%';RR=R(tot);const RN=R(net),ib=inflow.reduce((a,b)=>a+b,0);
  $('#rt').innerHTML=`<tr><th></th><th class=n>消費</th><th class=n>投資</th><th class=n>還款</th><th class=n>金額</th></tr><tr><td>SUM</td>${RR.map(x=>`<td class=n>${p(x)}</td>`).join('')}<td class=n>${fmt(tot)}</td></tr><tr><td>NET</td>${RN.map(x=>`<td class=n>${p(x)}</td>`).join('')}<td class=n>${fmt(net)}</td></tr>`;
  $('#ib').textContent=`收入合計 ${fmt(ib+dedAll)}（公積金 ${fmt(dedAll)}＋S/L、O/T、I/T ${fmt(ib)}）　｜　收入 − SUM = ${fmt(ib+dedAll-tot)}`;
