@@ -56,8 +56,9 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <div id="kpi" class="kpi"></div>
 <nav id="nav"><button data-t="b">Ledger</button><button data-t="c">Joint Fund</button><button data-t="d">Analysis</button><button data-t="f">Reports</button><button data-t="e">Balance Sheet</button><button data-t="g">Master</button><button data-t="a">Import</button></nav>
 <section class="card" data-t="g" id="alc"><h2>資產配置安全儀表 <span id="alm" class="mu"></span></h2>
-<div class="alw"><div id="alg" style="flex:1 1 250px;max-width:340px"></div><div id="alq" style="flex:1 1 180px;max-width:300px"></div></div>
+<div class="alw"><div id="alg" style="flex:1 1 250px;max-width:340px"></div><details open id="alwd" style="flex:1 1 180px;max-width:300px"><summary><b>和過去比較</b></summary><div id="alq"></div></details></div>
 <div id="alk" style="margin-top:8px"></div>
+<div id="alr" style="margin-top:12px"></div>
 <details style="margin-top:10px"><summary><b>詳細分析與建議</b></summary><div id="alp" style="margin-top:8px"></div></details>
 <details style="margin-top:6px"><summary><b>每月追蹤</b></summary><div id="als" style="margin-top:8px"></div><div class="w"><table id="alh"></table></div></details>
 <details style="margin-top:6px"><summary><b>標準如何隨退休逼近調整</b></summary><div class=mu style="margin:8px 0;line-height:1.6">沒有分階段，每個月依「距預定退休還有幾年」連續計算：股票標準中間值＝40% ＋ 2.1 ×距退休年數（最高 80%），上下各 10 個百分點；退休後每年再降約 0.8 個百分點（最低 30%）。現金：距退休 10 年以上備 6 個月，之後逐步拉高，退休時 18 個月、退休後 24 個月。預定退休時間＝到職年月＋年資幾年。</div><div class="w"><table id="alv"></table></div></details>
@@ -160,7 +161,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261210-38（含完整備份與還原、記住帳本月份）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261210-39（含完整備份與還原、記住帳本月份）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -958,12 +959,19 @@ function gaugeSvg(sc,lv){const A0=Math.PI*190/180,A1=-Math.PI/18,ang=v=>A0+(A1-A
   +`<text x="38" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="${ALC['警戒']}">警戒</text><text x="262" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="${ALC['安全']}">安全</text>`
   +`<polygon points="${pt(cx+nx*5,cy+ny*5)} ${pt(tx+nx*.8,ty+ny*.8)} ${pt(tx-nx*.8,ty-ny*.8)} ${pt(cx-nx*5,cy-ny*5)}" class="gnf"/><circle cx="150" cy="150" r="11" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/>`
   +`<text x="150" y="187" text-anchor="middle" font-size="30" font-weight="700" class="gtx">${sc}</text><text x="150" y="203" text-anchor="middle" font-size="13" font-weight="600" fill="${ALC[lv]}">${lv}</text></svg>`}
+function ratioChart(al,b,H){const C={stock:'#4a7fd1',cash:'#e3b933',pol:'#9a8fd0'},N=[['stock','股票',al.stock,al.sp],['cash','現金',al.cash,al.cp],['pol','保單',al.pol,al.pp]],f=n=>n.toFixed(1);let x=0,bar='';
+ N.forEach(([k,n,v,p])=>{const w=p*3;bar+=`<rect x="${f(x)}" y="8" width="${f(w)}" height="28" fill="${C[k]}"/>`+(p>=9?`<text x="${f(x+w/2)}" y="26" text-anchor="middle" font-size="12" font-weight="600" fill="${k=='cash'?'#1c1c1a':'#fff'}">${p.toFixed(0)}%</text>`:'');x+=w});
+ const bl=b[2]*3,bh=b[3]*3,svg=`<svg viewBox="0 0 300 74" width="100%" role="img" aria-label="股票現金保單比重"><defs><clipPath id="alclip"><rect x="0" y="8" width="300" height="28" rx="6"/></clipPath></defs><g clip-path="url(#alclip)">${bar}</g><line x1="${bl}" y1="48" x2="${bh}" y2="48" stroke="#3aa981" stroke-width="4" stroke-linecap="round"/><line x1="${bl}" y1="40" x2="${bl}" y2="52" stroke="#3aa981" stroke-width="2"/><line x1="${bh}" y1="40" x2="${bh}" y2="52" stroke="#3aa981" stroke-width="2"/><text x="${f((bl+bh)/2)}" y="68" text-anchor="middle" font-size="11" class="gmu">股票標準區間 ${b[2]}–${b[3]}%</text></svg>`,
+ lg=N.map(([k,n,v,p])=>`<span style="display:inline-flex;align-items:center;gap:6px;margin:2px 12px 2px 0"><i style="width:10px;height:10px;border-radius:3px;background:${C[k]};display:inline-block"></i><b>${n}</b> ${p.toFixed(1)}%<span class=mu>（${fmt(Math.round(v))}）</span></span>`).join('');
+ let tr='';const h=H.slice(-12);if(h.length>=2){const n=h.length,cw=300/n,bw=Math.min(cw*.62,26),y0=96,hh=84;tr=`<div class=mu style="margin:12px 0 2px"><b>每月比重變化</b></div><svg viewBox="0 0 300 112" width="100%" role="img" aria-label="每月股票現金保單比重">`+h.map((q,i)=>{const cx=cw*i+cw/2;let y=y0,o='';[['stock',q.al.sp],['cash',q.al.cp],['pol',q.al.pp]].forEach(([k,p])=>{const ht=p/100*hh;y-=ht;o+=`<rect x="${f(cx-bw/2)}" y="${f(y)}" width="${f(bw)}" height="${f(ht)}" fill="${C[k]}"/>`});return o+`<text x="${f(cx)}" y="108" text-anchor="middle" font-size="9" class="gmu">${+q.m.slice(3)}月</text>`}).join('')+'</svg>'}
+ return'<div class=mu style="margin-bottom:2px"><b>股票／現金／保單比重</b></div>'+svg+'<div style="line-height:1.8">'+lg+'</div>'+tr}
 function allocCmp(A,g){const H=allocHist(g).filter(x=>x.sf&&x.m!=A.m),mS=k=>{const y=Math.floor((k-1)/12),mo=k-y*12;return String(y)+String(mo).padStart(2,'0')},tc=lv=>lv=='注意'?'#1c1c1a':'#fff';
- return'<div class=mu style="margin-bottom:2px"><b>和過去比較</b></div>'+[['上個月',1],['3 個月前',3],['6 個月前',6],['1 年前',12]].map(([l,d])=>{const t=A.k-d,x=H.filter(h=>h.m<=mS(t)).pop(),ok=x&&mIdx(x.m)>=t-1;
+ return[['上個月',1],['3 個月前',3],['6 個月前',6],['1 年前',12]].map(([l,d])=>{const t=A.k-d,x=H.filter(h=>h.m<=mS(t)).pop(),ok=x&&mIdx(x.m)>=t-1;
   return`<div class="alq"><div><div class=mu>${l}</div>${ok?`<b style="color:${ALC[x.sf.lv]}">${x.sf.lv}</b>`:'<span class=mu>無資料</span>'}</div><span class="alc" style="background:${ok?ALC[x.sf.lv]:'var(--bd)'};color:${ok?tc(x.sf.lv):'var(--mu)'}">${ok?x.sf.sc:'—'}</span></div>`}).join('')}
 function drawAlloc(){const e=$('#alg');if(!e)return;const A=allocNow(),g=GL(),pc=v=>v==null?'—':v.toFixed(1)+'%';
- const need=t=>{['#alg','#alq','#alp','#alh','#als'].forEach(i=>{const x=$(i);if(x)x.innerHTML=''});$('#alk').innerHTML='<div class=mu>'+t+'</div>';$('#alm').textContent=''};
+ const need=t=>{['#alg','#alq','#alp','#alh','#als','#alr'].forEach(i=>{const x=$(i);if(x)x.innerHTML=''});$('#alk').innerHTML='<div class=mu>'+t+'</div>';$('#alm').textContent=''};
  if(!A){need('尚無資料：在 Balance Sheet 頁填入存款、投資與保單，或把月份存入主檔，這裡就會出現儀表。');drawAlloc2(g,null);return}
+ {const d=$('#alwd');if(d&&!d.dataset.i){d.dataset.i=1;d.open=LS.g('alwo',1)!=0;d.addEventListener('toggle',()=>LS.s('alwo',d.open?1:0))}}
  const{al,age,yrs,sf,ex}=A;drawAlloc2(g,A);
  if(yrs==null||!sf){need('請先在「退休目標」填入到職年月與「年資幾年可領退休金」（推算預定退休時間），或至少填出生年月。目前股票 '+pc(al.sp)+'、現金 '+pc(al.cp)+'、保單 '+pc(al.pp)+'。');return}
  const b=sf.b,mo=sf.mo,tgt=b[4],mmax=tgt*2,adv=[],cl={ok:'ok',wa:'wa',mu:'mu'};
@@ -983,6 +991,7 @@ function drawAlloc(){const e=$('#alg');if(!e)return;const A=allocNow(),g=GL(),pc
  if(+g.pn>0)adv.push(['mu','退休金估計未計入','你填的退休金 '+fmt(+g.pn)+' 屬於穩定收入，性質接近債券，所以退休前股票比重偏高一些是可以接受的（這裡仍用一般標準計分，較保守）。']);
  const o1=stdAt(yrs+1),n1=stdAt(yrs-1),dn=Math.max(o1.hi-b[3],0),df=Math.max(b[3]-n1.hi,0);
  $('#alk').innerHTML=`<div style="line-height:1.7"><b>股票 ${pc(al.sp)}</b>（本月標準 ${b[2]}–${b[3]}%）｜現金 ${pc(al.cp)}（${mo==null?'—':mo.toFixed(1)} 個月，目標 ${tgt}）｜保單 ${pc(al.pp)}</div><div class="${cl[adv[0][0]]}"><b>${esc(adv[0][1])}</b></div><div class=mu>標準會隨退休逼近逐月趨嚴${dn+df>0?'：股票上限比一年前低 '+dn+' 個百分點，一年後預計再降 '+df+' 個百分點。':'。'}</div>`;
+ $('#alr').innerHTML=ratioChart(al,b,allocHist(g).filter(x=>x.sf));
  $('#alp').innerHTML=`<table><tr><th>部位</th><th class=n>金額</th><th class=n>占比</th><th>說明</th></tr>`
   +`<tr><td><b>股票</b></td><td class=n>${fmt(Math.round(al.stock))}</td><td class=n><b>${pc(al.sp)}</b></td><td class=mu>投資${al.u>0?'＋投資型保單 '+fmt(Math.round(al.u)):''}</td></tr>`
   +`<tr><td><b>現金</b></td><td class=n>${fmt(Math.round(al.cash))}</td><td class=n><b>${pc(al.cp)}</b></td><td class=mu>台幣＋外幣存款</td></tr>`
