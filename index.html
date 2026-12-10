@@ -42,7 +42,7 @@ button:active{transform:translateY(1px)}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}canvas{max-height:300px}details{margin-top:10px}summary{cursor:pointer;color:var(--mu)}
 .chips{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:12px;color:var(--mu)}.chip{white-space:nowrap;cursor:pointer}
 tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
-.bar{display:grid;grid-template-columns:76px 1fr 38px 78px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.bar div{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}.bar b{text-align:right}.dues{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.dues span{background:var(--ac2);border-radius:8px;padding:3px 9px;font-size:12px}
+#alh td,#alh th{white-space:nowrap}.alq{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--bd)}.alc{width:42px;height:42px;border-radius:50%;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}.alw{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.alb{position:relative;height:14px;background:var(--bd);border-radius:7px;margin:6px 0 10px}.alb .band{position:absolute;top:0;bottom:0;background:#3aa98166;border-radius:7px}.alb i{position:absolute;top:-4px;width:4px;height:22px;background:var(--fg);border-radius:2px;margin-left:-2px}.gtx{fill:var(--fg)}.gmu{fill:var(--mu)}.gne{stroke:var(--fg);fill:none}.gnf{fill:var(--fg)}.bar{display:grid;grid-template-columns:76px 1fr 38px 78px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.bar div{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}.bar b{text-align:right}.dues{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.dues span{background:var(--ac2);border-radius:8px;padding:3px 9px;font-size:12px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -55,6 +55,13 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <div class="acts"><button id="xp">匯出 Excel</button><button id="clr" class="gh2">清除已匯入</button><button id="cl" class="dg">清空所有資料</button></div></header>
 <div id="kpi" class="kpi"></div>
 <nav id="nav"><button data-t="b">Ledger</button><button data-t="c">Joint Fund</button><button data-t="d">Analysis</button><button data-t="f">Reports</button><button data-t="e">Balance Sheet</button><button data-t="g">Master</button><button data-t="a">Import</button></nav>
+<section class="card" data-t="g" id="alc"><h2>資產配置安全儀表 <span id="alm" class="mu"></span></h2>
+<div class="alw"><div id="alg" style="flex:1 1 250px;max-width:340px"></div><div id="alq" style="flex:1 1 180px;max-width:300px"></div></div>
+<div id="alk" style="margin-top:8px"></div>
+<details style="margin-top:10px"><summary><b>詳細分析與建議</b></summary><div id="alp" style="margin-top:8px"></div></details>
+<details style="margin-top:6px"><summary><b>每月追蹤</b></summary><div id="als" style="margin-top:8px"></div><div class="w"><table id="alh"></table></div></details>
+<details style="margin-top:6px"><summary><b>標準如何隨退休逼近調整</b></summary><div class=mu style="margin:8px 0;line-height:1.6">沒有分階段，每個月依「距預定退休還有幾年」連續計算：股票標準中間值＝40% ＋ 2.1 ×距退休年數（最高 80%），上下各 10 個百分點；退休後每年再降約 0.8 個百分點（最低 30%）。現金：距退休 10 年以上備 6 個月，之後逐步拉高，退休時 18 個月、退休後 24 個月。預定退休時間＝到職年月＋年資幾年。</div><div class="w"><table id="alv"></table></div></details>
+<details style="margin-top:6px"><summary><b>設定與計分說明</b></summary><div class="row" style="margin:8px 0"><label>投資型保單名稱關鍵字（計入股票）<input class="pgi" data-s="1" data-k="ulk" size="12" placeholder="例 安聯"></label><span class="mu">「投資」表中類別為「保險」、名稱含關鍵字的項目（例如安聯人壽）歸入股票；其他保單算保守部位。多個關鍵字用逗號分隔。</span></div><div class="mu" style="line-height:1.6">股票＝投資（0050、VT、VTI 等）＋投資型保單；現金＝台幣與外幣存款；不動產不計。安全指數＝配置分 60% ＋ 現金緩衝分 40%：股票超出上限每 1 個百分點扣 3 分、低於下限每 1 個百分點扣 2 分；現金月數 ÷ 目標月數得緩衝分。80 分以上安全、60–79 注意、40–59 偏離、低於 40 警戒。這是常見的「越接近退休越降低股票」經驗法則，用來提醒你有沒有偏離，不是個別投資建議。</div></details></section>
 <section class="card" data-t="g"><h2>Master 長期主檔 <span id="mcount" class="mu"></span></h2>
 <div class="mu" style="margin-bottom:8px;line-height:1.7">每月月初，把上月底的餘額與損益存成一筆記錄（先在 Import 頁填帳本月份、更新餘額、匯入帳單）；再「匯出主檔」存到雲端。下次開啟先「匯入主檔」，就能接著記。基準月只記餘額，從下一個月起才有勾稽。資料存在這個瀏覽器，請定期匯出備份。</div>
 <div class="row"><label>基準月（期初）<input id="mb" size="6" placeholder="例 11501"></label><button id="madd">存入主檔</button><button id="mex" class="gh2">匯出主檔（.json）</button><button id="mim" class="gh2">匯入主檔</button><button id="mxl" class="gh2">匯出 Excel</button><label>加密密碼（選填）<input id="mpw" type="password" size="12" autocomplete="off" placeholder="空白＝不加密"></label><input type="file" id="mfile" accept=".json,application/json" hidden></div>
@@ -153,7 +160,7 @@ tr.gh td{border-top:2px solid var(--bd);background:var(--ac2)}
 <section class="card" data-t="e"><h2>每月付息與收息</h2><div class="w"><table id="ir"></table></div><div class="mu" style="margin-top:6px">只計利息，不含本金；信貸月息以餘額×利率估算。</div></section>
 <section class="card" data-t="e"><h2>存款負債比</h2><div class="w"><table id="sr"></table></div></section>
 </div>
-<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261209-36（含完整備份與還原、記住帳本月份）</div>
+<div id="ver" class="mu" style="text-align:center;margin:18px 0 8px">版本 20261210-38（含完整備份與還原、記住帳本月份）</div>
 <script>
 const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),N=s=>s.normalize('NFKC').replace(/[−–]/g,'-'),num=s=>+String(s).replace(/,/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -613,6 +620,7 @@ function buildWB(){calcSD();
  BL.cats.filter(c=>c[1]).forEach(([c,v])=>{al.push([c,v,pp(v,BL.ta)]);alf.push('DDEBF7');abd.add(al.length-1);BL.assets.filter(x=>x[2]==c).forEach(([k,v2])=>{al.push(['　'+k,v2,pp(v2,BL.ta)]);alf.push('F3F8FD')})});
  al.push(['資產合計',BL.ta,'']);alf.push(null);al.push(['負債','','']);alf.push(null);BL.liab.forEach(([k,v])=>{al.push([k,v,pp(v,BL.tl)]);alf.push('FBE9E1')});al.push(['負債合計',BL.tl,''],['淨資產（資產－負債）',BL.eq,'']);alf.push(null,null);
  mk('資產負債表',al,[30,14,9],{hc:'1F4E79',nf:1,secC:{資產:'2E75B6',負債:'C55A11'},rf:alf,bd:abd,cell:netC});
+ try{const AX=allocXl();if(AX)mk('配置安全儀表',AX,[18,8,11,18,9,9,9,13,13,13,10,9,11,10,8],{hc:'1F4E79',nf:1})}catch(e){}
  /* ===== 報告分析頁 ===== */
  {const R={},rws=[],mgs=[],SEC=[];let r=1;
   const put=(c,v,st)=>{R[c+r]=typeof v=='number'?{t:'n',v,s:st,z:'#,##0'}:{t:'s',v:String(v),s:st}},
@@ -917,8 +925,84 @@ $('#mtab').addEventListener('click',e=>{const t=e.target;if(!t.classList.contain
  master.records=master.records.filter(x=>x.m!=t.dataset.m);mSave();drawMaster();mMsg('已刪除 '+t.dataset.m+'。')});
 /* ===== 退休目標、月初清單、承接上月、消費回顧 ===== */
 master.goal=master.goal||{t:0,r:4,ins:1,c:'',d:''};
-const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep',bd:'',ej:'',ey:25,pn:0,kb:'',sh:50,sd:'',sa:0,md:'',ma:0,rr:4,le:90,cs:2,ex:0,sm:0,bn:0,sg:12,rv:0.5,bv:20,ev:5,cl:80,tp:90,k1:6000,k2:8000,k3:10000,k4:20000,ca:'',cc:3000000},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
+const GD={t:0,r:4,ins:1,c:'',d:'',sal:0,net:90,rs:2.5,inf:2,vt:0,vti:0,tw:0,uo:0,uu:'keep',bd:'',ej:'',ey:25,pn:0,kb:'',sh:50,sd:'',sa:0,md:'',ma:0,rr:4,le:90,cs:2,ex:0,sm:0,bn:0,sg:12,rv:0.5,bv:20,ev:5,cl:80,tp:90,k1:6000,k2:8000,k3:10000,k4:20000,ca:'',cc:3000000,ulk:'安聯'},GL=()=>{const g=master.goal||(master.goal={});for(const k in GD)if(!(k in g))g[k]=GD[k];return g},mSpend=()=>{const o={};txs.forEach(t=>{o[t.c]=(o[t.c]||0)+t.amt});return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mNum(v)]))};
 const finOf=cats=>(cats['台幣存款']||0)+(cats['外幣存款']||0)+(cats['投資']||0)+(GL().ins?(cats['保險']||0):0);
+/* ===== 資產配置安全儀表：股票／現金／保單比重 vs 年齡層 ===== */
+const stdAt=y=>{const m=y>=0?Math.min(40+2.1*y,80):Math.max(40+.8*y,30),cm=y>=10?6:y>=0?6+(10-y)*1.2:Math.min(18-y*3,24);return{lo:Math.round(m-10),hi:Math.round(m+10),cm:Math.round(cm*2)/2}};
+const alKw=g=>String(g.ulk||'').split(/[,，、;；\s]+/).filter(Boolean),
+ ageAt=(k,g)=>{const bi=pk(g.bd);return bi!=null&&k!=null?Math.floor((k-bi)/12):null},
+ retOf=g=>{const ej=pk(g.ej),bi=pk(g.bd);if(ej!=null&&+g.ey>0)return{k:ej+Math.round(g.ey*12),fb:0};if(bi!=null)return{k:bi+720,fb:1};return null},
+ yrsTo=(k,g)=>{const r=retOf(g);return r&&k!=null?(r.k-k)/12:null},
+ avgTe=rs=>{const a=rs.filter(r=>r.pl&&r.pl.te>0).slice(-12);return a.length?a.reduce((q,r)=>q+r.pl.te,0)/a.length:0};
+function allocOf(cats,list,g){const kw=alKw(g),a=cats||{};let u=0;(list||[]).forEach(x=>{if(x.t=='保險'&&kw.some(w=>String(x.n||'').includes(w)))u+=+x.twd||0});
+ const cash=(a['台幣存款']||0)+(a['外幣存款']||0),ins=a['保險']||0,u2=Math.min(u,ins),stock=(a['投資']||0)+u2,pol=ins-u2,T=cash+stock+pol,p=v=>T>0?v/T*100:null;
+ return{cash,stock,pol,u:u2,T,sp:p(stock),cp:p(cash),pp:p(pol)}}
+function safeOf(al,yrs,ex){if(al.sp==null)return null;const q=stdAt(yrs),b=[0,0,q.lo,q.hi,q.cm,yrs>=0?'距退休 '+yrs.toFixed(1)+' 年':'已退休 '+(-yrs).toFixed(1)+' 年'];
+ const s=al.sp,over=Math.max(s-b[3],0),under=Math.max(b[2]-s,0),as=Math.max(0,100-over*3-under*2),mo=ex>0?al.cash/ex:null,cs=mo==null?null:Math.min(100,mo/b[4]*100),sc=Math.round(cs==null?as:as*.6+cs*.4);
+ return{b,as:Math.round(as),cs:cs==null?null:Math.round(cs),mo,sc,lv:sc>=80?'安全':sc>=60?'注意':sc>=40?'偏離':'警戒',over,under}}
+const ALC={'安全':'#3aa981','注意':'#e3b933','偏離':'#e08a3c','警戒':'#d1493f'};
+function allocNow(){const g=GL(),mon=($('#mon')&&$('#mon').value||'').trim(),live=/^\d{5}$/.test(mon),rs=master.records,last=rs[rs.length-1];let cats,list,m;
+ if(live){cats=Object.fromEntries(bs().cats);list=inv.map(x=>({n:x.n,t:x.t,twd:twd(x)}));m=mon}else if(last&&last.cats){cats=last.cats;list=last.inv;m=last.m}else return null;
+ const al=allocOf(cats,list,g);if(!(al.T>0))return null;const k=mIdx(m),age=ageAt(k,g),yrs=yrsTo(k,g),ex=+g.ex>0?+g.ex:avgTe(rs);
+ return{g,m,k,live,al,age,yrs,ret:retOf(g),ex,sf:yrs==null?null:safeOf(al,yrs,ex)}}
+function allocHist(g){const rs=master.records,fb=avgTe(rs),o=[];rs.forEach(r=>{if(!r.cats)return;const al=allocOf(r.cats,r.inv,g);if(!(al.T>0))return;const k=mIdx(r.m),age=ageAt(k,g),yrs=yrsTo(k,g),ex=+g.ex>0?+g.ex:(r.pl&&r.pl.te>0?r.pl.te:fb);o.push({m:r.m,al,age,yrs,ex,sf:yrs==null?null:safeOf(al,yrs,ex)})});
+ const A=allocNow();if(A&&A.live&&!o.some(x=>x.m==A.m))o.push({m:A.m,al:A.al,age:A.age,yrs:A.yrs,ex:A.ex,sf:A.sf,unsaved:1});return o.sort((a,b)=>a.m<b.m?-1:1)}
+function gaugeSvg(sc,lv){const A0=Math.PI*190/180,A1=-Math.PI/18,ang=v=>A0+(A1-A0)*v/100,cx=150,cy=150,P=(v,r)=>[cx+r*Math.cos(ang(v)),cy-r*Math.sin(ang(v))],f=n=>n.toFixed(1),
+ st=[[0,[201,55,44]],[40,[229,131,63]],[60,[217,180,58]],[80,[155,194,90]],[100,[63,157,74]]],
+ col=v=>{let i=0;while(i<st.length-2&&v>st[i+1][0])i++;const[a,ca]=st[i],[b,cb]=st[i+1],t=Math.min(Math.max((v-a)/(b-a),0),1);return'rgb('+ca.map((c,k)=>Math.round(c+(cb[k]-c)*t)).join(',')+')'};
+ let seg='';for(let v=0;v<100;v+=1.25){const[x1,y1]=P(v,98),[x2,y2]=P(Math.min(v+1.5,100),98);seg+=`<path d="M${f(x1)} ${f(y1)}A98 98 0 0 1 ${f(x2)} ${f(y2)}" stroke="${col(v+.6)}" stroke-width="20" fill="none"/>`}
+ const dv=[40,60,80].map(v=>{const[a,b]=P(v,86),[c,d]=P(v,110);return`<line x1="${f(a)}" y1="${f(b)}" x2="${f(c)}" y2="${f(d)}" stroke="var(--card)" stroke-width="2.5"/>`}).join(''),
+ tk=[0,40,60,80,100].map(v=>{const[x,y]=P(v,121);return`<text x="${f(x)}" y="${f(y+4)}" text-anchor="middle" font-size="10" class="gmu">${v}</text>`}).join(''),
+ ang1=ang(sc),ux=Math.cos(ang1),uy=-Math.sin(ang1),nx=-uy,ny=ux,[tx,ty]=P(sc,82),pt=(x,y)=>f(x)+','+f(y);
+ return`<svg viewBox="0 0 300 206" width="100%" style="max-width:340px" role="img" aria-label="安全指數 ${sc}，${lv}"><circle cx="150" cy="150" r="132" fill="var(--bd)" opacity=".35"/>`+seg+dv+tk
+  +`<text x="38" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="${ALC['警戒']}">警戒</text><text x="262" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="${ALC['安全']}">安全</text>`
+  +`<polygon points="${pt(cx+nx*5,cy+ny*5)} ${pt(tx+nx*.8,ty+ny*.8)} ${pt(tx-nx*.8,ty-ny*.8)} ${pt(cx-nx*5,cy-ny*5)}" class="gnf"/><circle cx="150" cy="150" r="11" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/>`
+  +`<text x="150" y="187" text-anchor="middle" font-size="30" font-weight="700" class="gtx">${sc}</text><text x="150" y="203" text-anchor="middle" font-size="13" font-weight="600" fill="${ALC[lv]}">${lv}</text></svg>`}
+function allocCmp(A,g){const H=allocHist(g).filter(x=>x.sf&&x.m!=A.m),mS=k=>{const y=Math.floor((k-1)/12),mo=k-y*12;return String(y)+String(mo).padStart(2,'0')},tc=lv=>lv=='注意'?'#1c1c1a':'#fff';
+ return'<div class=mu style="margin-bottom:2px"><b>和過去比較</b></div>'+[['上個月',1],['3 個月前',3],['6 個月前',6],['1 年前',12]].map(([l,d])=>{const t=A.k-d,x=H.filter(h=>h.m<=mS(t)).pop(),ok=x&&mIdx(x.m)>=t-1;
+  return`<div class="alq"><div><div class=mu>${l}</div>${ok?`<b style="color:${ALC[x.sf.lv]}">${x.sf.lv}</b>`:'<span class=mu>無資料</span>'}</div><span class="alc" style="background:${ok?ALC[x.sf.lv]:'var(--bd)'};color:${ok?tc(x.sf.lv):'var(--mu)'}">${ok?x.sf.sc:'—'}</span></div>`}).join('')}
+function drawAlloc(){const e=$('#alg');if(!e)return;const A=allocNow(),g=GL(),pc=v=>v==null?'—':v.toFixed(1)+'%';
+ const need=t=>{['#alg','#alq','#alp','#alh','#als'].forEach(i=>{const x=$(i);if(x)x.innerHTML=''});$('#alk').innerHTML='<div class=mu>'+t+'</div>';$('#alm').textContent=''};
+ if(!A){need('尚無資料：在 Balance Sheet 頁填入存款、投資與保單，或把月份存入主檔，這裡就會出現儀表。');drawAlloc2(g,null);return}
+ const{al,age,yrs,sf,ex}=A;drawAlloc2(g,A);
+ if(yrs==null||!sf){need('請先在「退休目標」填入到職年月與「年資幾年可領退休金」（推算預定退休時間），或至少填出生年月。目前股票 '+pc(al.sp)+'、現金 '+pc(al.cp)+'、保單 '+pc(al.pp)+'。');return}
+ const b=sf.b,mo=sf.mo,tgt=b[4],mmax=tgt*2,adv=[],cl={ok:'ok',wa:'wa',mu:'mu'};
+ $('#alm').textContent='（'+A.m+(A.live?'':'，主檔最後一筆')+(age!=null?'｜'+age+' 歲':'')+'｜'+b[5]+'）';
+ $('#alg').innerHTML=`<div style="font-size:14px"><span class=mu>Now：</span><b style="color:${ALC[sf.lv]}">${sf.lv}</b></div>`+gaugeSvg(sf.sc,sf.lv);$('#alq').innerHTML=allocCmp(A,g);
+ const bar=(lo,w,at)=>`<div class="alb"><div class="band" style="left:${lo}%;width:${w}%"></div><i style="left:${Math.min(Math.max(at,0),100)}%"></i></div>`;
+ if(sf.over>0){const x=al.stock-al.T*b[3]/100;adv.push(['wa','股票偏高 '+sf.over.toFixed(1)+' 個百分點','比本月標準上限 '+b[3]+'% 高；約 '+fmt(Math.round(x))+' 元的股票部位超出。新增資金先進存款或保守資產，不急著賣出。'])}
+ else if(sf.under>0){const x=al.T*b[2]/100-al.stock;adv.push(['wa','股票偏低 '+sf.under.toFixed(1)+' 個百分點','低於本月標準下限 '+b[2]+'%；約差 '+fmt(Math.round(x))+' 元。新增資金優先投入定期定額，不需要一次賣掉存款。'])}
+ else adv.push(['ok','股票比重在標準區間內','目前 '+pc(al.sp)+'，本月標準 '+b[2]+'–'+b[3]+'%。'+(al.sp>b[3]-5?'已接近上限，下跌時不要加碼到超出。':al.sp<b[2]+5?'已接近下限，可維持定期定額。':'')]);
+ if(mo==null)adv.push(['mu','現金緩衝','還沒設定「每月支出」，也沒有主檔支出可參考，所以現金緩衝先不計分。']);
+ else if(mo<tgt)adv.push(['wa','現金只夠 '+mo.toFixed(1)+' 個月','本月標準至少 '+tgt+' 個月（約 '+fmt(Math.round(ex*tgt))+' 元），還差約 '+fmt(Math.round(ex*tgt-al.cash))+' 元。']);
+ else if(mo>mmax)adv.push(['mu','現金 '+mo.toFixed(1)+' 個月，超過標準 2 倍','多出的現金可考慮加碼定期定額（先確認短期要用的錢，例如稅金、保費、學費）。']);
+ else adv.push(['ok','現金 '+mo.toFixed(1)+' 個月，達標','標準 '+tgt+' 個月（每月支出約 '+fmt(Math.round(ex))+'）。']);
+ {const n1=stdAt(yrs-1),r0=stdAt(0);adv.push(['mu','標準逐月趨嚴','一年後標準：股票 '+n1.lo+'–'+n1.hi+'%、現金 '+n1.cm+' 個月。每年把股票比重慢慢調降約 2 個百分點即可跟上，不用等到某個時間點才一次調整。']);
+  if(yrs>0)adv.push(['mu','預定退休時（約 '+yrs.toFixed(1)+' 年後）','標準：股票 '+r0.lo+'–'+r0.hi+'%、現金 '+r0.cm+' 個月（約 '+(+ex>0?fmt(Math.round(ex*r0.cm)):'—')+' 元）。'])}
+ if(A.ret&&A.ret.fb)adv.push(['wa','尚未設定預定退休時間','暫以 60 歲退休推算；請填「到職年月」與「年資幾年可領退休金」，標準才會精準。']);
+ if(+g.pn>0)adv.push(['mu','退休金估計未計入','你填的退休金 '+fmt(+g.pn)+' 屬於穩定收入，性質接近債券，所以退休前股票比重偏高一些是可以接受的（這裡仍用一般標準計分，較保守）。']);
+ const o1=stdAt(yrs+1),n1=stdAt(yrs-1),dn=Math.max(o1.hi-b[3],0),df=Math.max(b[3]-n1.hi,0);
+ $('#alk').innerHTML=`<div style="line-height:1.7"><b>股票 ${pc(al.sp)}</b>（本月標準 ${b[2]}–${b[3]}%）｜現金 ${pc(al.cp)}（${mo==null?'—':mo.toFixed(1)} 個月，目標 ${tgt}）｜保單 ${pc(al.pp)}</div><div class="${cl[adv[0][0]]}"><b>${esc(adv[0][1])}</b></div><div class=mu>標準會隨退休逼近逐月趨嚴${dn+df>0?'：股票上限比一年前低 '+dn+' 個百分點，一年後預計再降 '+df+' 個百分點。':'。'}</div>`;
+ $('#alp').innerHTML=`<table><tr><th>部位</th><th class=n>金額</th><th class=n>占比</th><th>說明</th></tr>`
+  +`<tr><td><b>股票</b></td><td class=n>${fmt(Math.round(al.stock))}</td><td class=n><b>${pc(al.sp)}</b></td><td class=mu>投資${al.u>0?'＋投資型保單 '+fmt(Math.round(al.u)):''}</td></tr>`
+  +`<tr><td><b>現金</b></td><td class=n>${fmt(Math.round(al.cash))}</td><td class=n><b>${pc(al.cp)}</b></td><td class=mu>台幣＋外幣存款</td></tr>`
+  +`<tr><td><b>保單</b></td><td class=n>${fmt(Math.round(al.pol))}</td><td class=n><b>${pc(al.pp)}</b></td><td class=mu>非投資型保單</td></tr></table>`
+  +`<div class=mu style="margin-top:8px">股票比重（綠色＝本月標準 ${b[2]}–${b[3]}%）</div>`+bar(b[2],b[3]-b[2],al.sp)
+  +`<div class=mu>現金緩衝（綠色＝達標，目標 ${tgt} 個月）${mo==null?'':'：'+mo.toFixed(1)+' 個月'}</div>`+(mo==null?'':bar(50,50,mo/mmax*100))
+  +'<div style="margin-top:8px">'+adv.map(x=>`<div style="padding:4px 0;border-bottom:1px solid var(--bd)"><b class="${cl[x[0]]}">${esc(x[1])}</b><div class=mu>${esc(x[2])}</div></div>`).join('')+'</div>'}
+function drawAlloc2(g,A){const H=allocHist(g).filter(x=>x.sf),yv=A&&A.yrs!=null?A.yrs:null;
+ $('#alv').innerHTML=yv==null?'':'<tr><th>時間點</th><th class=n>年齡</th><th class=n>股票標準</th><th class=n>現金（月）</th></tr>'+(()=>{const hs=yv>0?[0,1,2,3,5,7,10].filter(h=>h<yv-.05).concat([yv]):[0];return hs.map(h=>{const q=stdAt(yv-h),rt=h>0&&h==yv;return`<tr${h==0?' class=gh':''}><td>${h==0?'現在':rt?'預定退休時（'+yv.toFixed(1)+' 年後）':'＋'+h+' 年後'}</td><td class=n>${A.age==null?'—':Math.round(A.age+h)}</td><td class=n>${q.lo}–${q.hi}%</td><td class=n>${q.cm}</td></tr>`}).join('')})();
+ if(!H.length){$('#alh').innerHTML='<tr><td class=mu>每月存入主檔後，這裡會逐月累積股票／現金比重與安全指數。</td></tr>';$('#als').innerHTML='';return}
+ const rows=H.slice().reverse().slice(0,12),prev=H.length>1?H[H.length-2]:null,last=H[H.length-1];
+ $('#alh').innerHTML='<tr><th>月份</th><th class=n>距退休</th><th class=n>股票</th><th class=n>標準</th><th class=n>現金</th><th class=n>保單</th><th class=n>現金月數</th><th class=n>安全指數</th></tr>'+rows.map(x=>`<tr><td>${esc(x.m)}${x.unsaved?' <span class=mu>未存主檔</span>':''}</td><td class=n>${x.yrs.toFixed(1)} 年</td><td class=n>${x.al.sp.toFixed(1)}%</td><td class=n>${x.sf.b[2]}–${x.sf.b[3]}%</td><td class=n>${x.al.cp.toFixed(1)}%</td><td class=n>${x.al.pp.toFixed(1)}%</td><td class=n>${x.sf.mo==null?'—':x.sf.mo.toFixed(1)}</td><td class=n><b style="color:${ALC[x.sf.lv]}">${x.sf.sc} ${x.sf.lv}</b></td></tr>`).join('');
+ const h=H.slice(-24),W=300,Ht=64,X=i=>h.length>1?8+i*(W-16)/(h.length-1):W/2,lo=Math.max(0,Math.min(80,...h.map(x=>x.sf.sc))-10),Y=v=>Ht-6-(v-lo)/(100-lo)*(Ht-12);
+ $('#als').innerHTML=h.length>1?`<svg viewBox="0 0 ${W} ${Ht}" width="100%" style="max-width:420px" role="img" aria-label="安全指數趨勢"><line x1="0" x2="${W}" y1="${Y(80)}" y2="${Y(80)}" stroke="${ALC['安全']}" stroke-dasharray="3 3" opacity=".6"/><polyline fill="none" class="gne" stroke-width="2" points="${h.map((x,i)=>X(i).toFixed(1)+','+Y(x.sf.sc).toFixed(1)).join(' ')}"/>${h.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.sf.sc).toFixed(1)}" r="3" fill="${ALC[x.sf.lv]}"/>`).join('')}</svg><div class=mu>安全指數趨勢（虛線＝80 分安全線）${prev?'｜較上月 '+((d=>d==0?'持平':(d>0?'＋':'−')+Math.abs(d)+' 分')(last.sf.sc-prev.sf.sc)):''}</div>`:'<div class=mu>再存入下個月，就會畫出趨勢線。</div>'}
+function allocXl(){const g=GL(),H=allocHist(g).filter(x=>x.sf);if(!H.length)return null;const r1=v=>v==null?'':Math.round(v*10)/10,o=[['月份','年齡','距退休（年）','股票%','本月標準下限%','本月標準上限%','現金%','保單%','股票金額','現金金額','保單金額','現金月數','現金目標月數','配置分','現金緩衝分','安全指數','狀態']];
+ H.slice().reverse().forEach(x=>o.push([x.m+(x.unsaved?'（未存主檔）':''),x.age==null?'':x.age,r1(x.yrs),r1(x.al.sp),x.sf.b[2],x.sf.b[3],r1(x.al.cp),r1(x.al.pp),Math.round(x.al.stock),Math.round(x.al.cash),Math.round(x.al.pol),r1(x.sf.mo),x.sf.b[4],x.sf.as,x.sf.cs==null?'':x.sf.cs,x.sf.sc,x.sf.lv]));
+ const A=allocNow();if(A&&A.yrs!=null){o.push([],['標準隨退休逼近調整','年齡','股票下限%','股票上限%','現金月數']);(A.yrs>0?[0,1,2,3,5,7,10].filter(h=>h<A.yrs-.05).concat([A.yrs]):[0]).forEach(h=>{const q=stdAt(A.yrs-h);o.push([h==0?'現在':h==A.yrs?'預定退休時':'＋'+h+' 年後',A.age==null?'':Math.round(A.age+h),q.lo,q.hi,q.cm])})}
+ o.push([],['標準公式','股票中間值＝40% ＋ 2.1×距退休年數（最高 80%），上下各 10 個百分點；退休後每年再降約 0.8 個百分點（最低 30%）。現金：距退休 10 年以上 6 個月，之後逐步拉高到退休時 18 個月、退休後 24 個月。']);
+ o.push(['計分方式','配置分＝100 − 超出上限×3 − 低於下限×2（百分點）；現金緩衝分＝現金月數 ÷ 目標月數（上限 100）；安全指數＝配置分×60% ＋ 緩衝分×40%。80 以上安全、60–79 注意、40–59 偏離、40 以下警戒。']);
+ o.push(['投資型保單','名稱含「'+alKw(g).join('、')+'」的保險項目計入股票部位']);return o}
 /* 本月金融資產增加（不含市價波動）＝現金淨變動＋買入投資＋保費＋保單增值 */
 function flowNow(){const C=cfs(),k=c=>items.filter(x=>kindOf(x.n)==c).reduce((a,x)=>a+(+x.a||0),0);return C.net+k('投資')+k('保費')+C.P.nc}
 function monthsTo(F,c,r,T){if(F>=T)return 0;const i=r/1200;let f=F;for(let n=1;n<=600;n++){f=f*(1+i)+c;if(f>=T)return n}return null}
@@ -1099,6 +1183,7 @@ function drawRemind(G,g){const e=$('#grm');if(!e)return;const L=[],add=(lv,t,d)=
  const lm=master.records.length?master.records[master.records.length-1].m:null,cmn=/^\d{5}$/.test($('#mon').value)?$('#mon').value:null;
  if(cmn&&cashM!=cmn)add('提醒','尚未輸入扣款帳戶支出','月初到扣款帳戶明細，分別加總上個月的領現與轉帳（不含信用卡繳款、公積金、定期定額、貸款、保費），填到 Ledger 頁下方的「領現」「轉帳」。');
  if(cmn&&lm&&cmn>lm)add('注意','本月尚未存入主檔','主檔最後一筆是 '+lm+'，目前帳本月份 '+cmn+'。月初更新完餘額後請存入主檔。');
+ try{const A=allocNow();if(A&&A.sf){const f=A.sf;if(f.sc<80||f.over>0||f.under>0)add(f.sc<60?'需處理':f.sc<80?'注意':'提醒','資產配置：'+f.lv+'（安全指數 '+f.sc+'）'+(f.sc>=80?'，股票比重'+(f.over>0?'偏高':'偏低'):''),'股票 '+A.al.sp.toFixed(1)+'%，本月標準 '+f.b[2]+'–'+f.b[3]+'%；現金 '+(f.mo==null?'—':f.mo.toFixed(1))+' 個月（目標 '+f.b[4]+'）。詳見 Master 頁最上方的「資產配置安全儀表」。');else add('正常','資產配置在建議範圍','安全指數 '+f.sc+'，股票 '+A.al.sp.toFixed(1)+'%。')}}catch(e){}
  add('守則','每月固定動作','月初更新各帳戶餘額 → 存入主檔 → 完整備份存到 iCloud（按月存檔）。');
  add('守則','市場下跌時','不停扣定期定額；退休前不動用目標內的金融資產；看的是每年一次的「是否在跑道上」，不是每天的漲跌。');
  add('守則','每年檢查','調薪、年終入帳後重新填實領薪資與每月支出，並把多出來的錢先加碼定期定額。');
@@ -1125,7 +1210,7 @@ function drawGoal(){if(!$('#gtab'))return;try{cashLabel()}catch(e){}const g=GL()
   +R('目標金額',fmt(G.T),'')+R('每月投入',sg(Math.round(G.c)),G.src+(G.manual?'':'（金融資產每月增加，不含市價波動）'))+R('假設年化報酬',G.r+'%','')+R('預估達標',when,'各類資產依自己的利率成長（見下表）')
   +(G.need!=null?R('要在 '+esc(g.d)+' 達標，每月需投入',fmt(Math.max(Math.round(G.need),0)),G.need<=G.c?'目前進度領先':'比目前每月多 '+fmt(Math.round(G.need-G.c))):(/^\d{5}$/.test(g.d||'')?R('目標年月','已過或無法計算',''):''));
  drawPlan(G,g);
- drawBk(G,g);drawRemind(G,g);drawFlow();
+ drawBk(G,g);drawRemind(G,g);drawFlow();try{drawAlloc()}catch(e){console.error(e)}
  const rr=[Math.max(G.r-2,0),G.r,G.r+2].filter((v,i,a)=>a.indexOf(v)==i),cs=[G.c,G.c+10000,G.c+20000],yr=n=>n==null?'—':n==0?'已達成':(n/12).toFixed(1)+' 年';
  $('#gsens').innerHTML='<tr><th>每月投入 ＼ 年化報酬</th>'+rr.map(v=>`<th class=n>${v}%</th>`).join('')+'</tr>'+cs.map((c,i)=>`<tr><td>${sg(Math.round(c))}${i?'（+'+fmt(i*10000)+'）':'（目前）'}</td>${rr.map(v=>`<td class="n ${i==0&&v==G.r?'ok':''}">${yr(mTo(G.F,G.ext,g,v,c,G.T))}</td>`).join('')}</tr>`).join('');
  if(typeof Chart!='undefined'&&G.T>0){Chart.defaults.color=getComputedStyle(document.body).color;const N=Math.min(40,Math.max(5,Math.ceil((G.n||0)/12)+3)),L=Array.from({length:N+1},(_,i)=>i+' 年');
